@@ -23,6 +23,9 @@
     fontQuery: '',
     decalQuery: '',
     fontGridScroll: 0,
+    goal: (() => { try { return localStorage.getItem('tb-goal'); } catch { return null; } })(),
+    inject: { active: false }, // a team being sent to the Team Builder website (main.js)
+    sentText: null,            // the team as it was last sent
   };
 
   const $ = (id) => document.getElementById(id);
@@ -110,7 +113,7 @@
   function refreshChrome() {
     const p = state.payload;
     $('teamBadge').hidden = !p;
-    if (!p) return;
+    if (!p) { renderInjectBar(); return; }
     $('teamBadgeName').textContent = M.teamTitle(p);
     $('teamBadgeSource').textContent = state.source.kind === 'capture'
       ? `From Team Builder · original kept at ${state.source.path}`
@@ -118,12 +121,20 @@
         ? `TEAMBUILDER save · ${state.source.name} · backup verified`
         : `From file · ${state.source.path}`;
     $('btnSave').textContent = state.source.kind === 'tbsave' ? 'Save TEAMBUILDER file' : 'Save .json';
+    // On the website path, sending is the main action and the .json is a spare copy.
+    const canSend = state.source.kind !== 'tbsave';
+    $('btnSend').hidden = !canSend;
+    $('btnSend').textContent = unsentEdits() ? 'Send latest edits' : 'Send to Team Builder';
+    const websiteFirst = canSend && state.goal === 'website';
+    $('btnSend').classList.toggle('primary', websiteFirst);
+    $('btnSave').classList.toggle('primary', !websiteFirst);
     const logo = teamLogoUrl(p);
     $('teamLogo').hidden = !logo;
     if (logo) $('teamLogo').src = logo;
     const n = changes().length;
     $('changeCount').hidden = n === 0;
     $('changeCount').textContent = String(n);
+    renderInjectBar();
     const dirty = M.serialize(p) !== state.savedText;
     $('dirtyText').textContent = dirty ? 'Unsaved changes' : (n ? 'All changes saved' : 'No changes yet');
     if (api) api.setDirty(dirty);
@@ -288,46 +299,164 @@
       count);
   }
 
-  // ---------- Start ----------
+  // ---------- Start: pick where the team is going, then follow its steps ----------
+  const GOALS = [
+    {
+      id: 'website', tag: 'Console + PC', title: 'Play it through the Team Builder website',
+      text: 'Grab your team from the website, edit it here, send it back to the website and save it there. It reaches PlayStation, Xbox and PC like any Team Builder team.',
+    },
+    {
+      id: 'mod', tag: 'PC', title: 'Make a PC mod with Frosty / MMC',
+      text: 'Grab your team from the website or open a team .json, edit it here, and save a .json to import into the MMC editor.',
+    },
+    {
+      id: 'save', tag: 'PC', title: 'Edit my TEAMBUILDER save file',
+      text: 'Open the game\'s TEAMBUILDER save, edit it here and save a copy, like the Offline Editor. A verified backup is made first.',
+    },
+  ];
+
+  function setGoal(id) {
+    state.goal = id;
+    try { if (id) localStorage.setItem('tb-goal', id); else localStorage.removeItem('tb-goal'); } catch { /* remembered for this run only */ }
+    refreshChrome();
+    rerender();
+  }
+
+  const fromWebsite = () => !!(state.source && state.source.kind === 'capture');
+  const unsentEdits = () => !!(state.inject.active && state.payload && state.sentText !== M.serialize(state.payload));
+
+  // Each step: title, a line of help, whether it's done, and its buttons.
+  function goalSteps(goal) {
+    const loaded = !!state.payload;
+    const edits = changes().length;
+    const editButtons = loaded ? [
+      h('button', { class: 'btn small', text: 'Team', onclick: () => show('team') }),
+      h('button', { class: 'btn small', text: 'Uniforms', onclick: () => show('uniforms') }),
+    ] : [];
+    const editStep = {
+      title: 'Make your changes',
+      text: loaded ? `Editing ${M.teamTitle(state.payload)}: ${edits} change${edits === 1 ? '' : 's'} so far.` : 'Name, colors, number fonts, helmet finishes and brand logos.',
+      done: loaded && edits > 0, buttons: editButtons,
+    };
+    const grab = {
+      title: 'Open your team on the Team Builder website',
+      text: 'Team Builder opens in its own window. Sign in once with your EA account, open your team and click Edit. The app grabs the team automatically.',
+      done: state.captures.length > 0 || (loaded && fromWebsite()),
+      buttons: [h('button', { class: 'btn small', text: 'Open Team Builder', onclick: signIn })],
+    };
+    if (goal === 'website') {
+      const sent = state.inject.active && state.inject.hits > 0;
+      return [
+        grab,
+        editStep,
+        {
+          title: 'Send it to Team Builder',
+          text: state.inject.active
+            ? (sent ? `Team Builder is showing your edited ${state.inject.teamName}.` : 'Waiting for the Team Builder window to load the team…')
+            : 'The Team Builder window reloads your team with your edits in it. Nothing changes on EA\'s side yet.',
+          done: sent && !unsentEdits(),
+          buttons: loaded && state.source.kind !== 'tbsave'
+            ? [h('button', { class: 'btn small primary', text: unsentEdits() ? 'Send latest edits' : 'Send to Team Builder', onclick: sendToWebsite })] : [],
+        },
+        {
+          title: 'Check it and click Save on the website',
+          text: 'Look it over in the Team Builder window, then save it there. That stores it on EA\'s side, so it shows up in the game on console and PC.',
+          done: false,
+          buttons: state.inject.active ? [h('button', { class: 'btn small', text: 'Show Team Builder window', onclick: signIn })] : [],
+        },
+      ];
+    }
+    if (goal === 'mod') {
+      return [
+        {
+          ...grab,
+          title: 'Get your team',
+          text: 'From the Team Builder website (sign in, open your team, click Edit), or open a team .json you already have.',
+          done: loaded && state.source.kind !== 'tbsave',
+          buttons: [grab.buttons[0], h('button', { class: 'btn small', text: 'Open .json file', onclick: openFile })],
+        },
+        editStep,
+        {
+          title: 'Save a .json',
+          text: 'Saved as a new file. The original is never overwritten.',
+          done: loaded && state.source.kind !== 'tbsave' && edits > 0 && M.serialize(state.payload) === state.savedText,
+          buttons: loaded && state.source.kind !== 'tbsave' ? [h('button', { class: 'btn small primary', text: 'Save .json', onclick: save })] : [],
+        },
+        { title: 'Import it in the MMC editor', text: 'Import the saved .json into the MMC editor and build your mod there.', done: false, buttons: [] },
+      ];
+    }
+    return [
+      {
+        title: 'Open your TEAMBUILDER save file',
+        text: 'A verified backup copy is made before anything else happens.',
+        done: loaded && state.source.kind === 'tbsave',
+        buttons: [
+          h('button', { class: 'btn small', text: 'Open save file', onclick: openSaveFile }),
+          api ? h('button', { class: 'btn small ghost', text: 'Backups folder', onclick: () => api.openBackupsFolder() }) : null,
+        ],
+      },
+      { ...editStep, text: loaded ? editStep.text : 'Fonts, number colors, spacing and size, helmet finish, brand logo and team info.' },
+      {
+        title: 'Save the edited copy',
+        text: 'Saved under a new name, so your original save stays as it was.',
+        done: loaded && state.source.kind === 'tbsave' && edits > 0 && M.serialize(state.payload) === state.savedText,
+        buttons: loaded && state.source.kind === 'tbsave' ? [h('button', { class: 'btn small primary', text: 'Save TEAMBUILDER file', onclick: save })] : [],
+      },
+      { title: 'Swap it into your saves folder', text: 'Put the edited copy in place of the original the way you would with the Offline Editor. The untouched original stays in the Backups folder.', done: false, buttons: [] },
+    ];
+  }
+
   function renderHome() {
     const loaded = !!state.payload;
+    const goal = GOALS.find((g) => g.id === state.goal);
     const captureItems = state.captures.map((c) => h('div', { class: 'capture-item' },
       h('div', { class: 'grow' },
         h('div', { text: c.teamName }),
         h('div', { class: 'meta', text: `Captured ${new Date(c.time).toLocaleTimeString()} · original saved to ${c.savedTo}` })),
       h('button', { class: 'btn small primary', text: 'Edit this team', onclick: () => openCapture(c.id) })));
 
+    const chooser = h('div', { class: 'goal-grid' }, GOALS.map((g) => h('button', {
+      class: 'goal-card' + (goal && goal.id === g.id ? ' active' : ''),
+      onclick: () => setGoal(g.id),
+    },
+    h('span', { class: 'goal-tag', text: g.tag }),
+    h('span', { class: 'goal-title', text: g.title }),
+    h('span', { class: 'goal-text', text: g.text }))));
+
+    let steps = null;
+    if (goal) {
+      const list = goalSteps(goal.id);
+      const current = list.findIndex((st) => !st.done);
+      steps = h('section', { class: 'card journey' },
+        h('div', { class: 'card-head' },
+          h('h2', { text: goal.title }),
+          h('button', { class: 'link-btn', text: 'Change', onclick: () => setGoal(null) })),
+        h('ol', { class: 'steps' }, list.map((st, i) => h('li', { class: 'step' + (st.done ? ' done' : '') + (i === current ? ' current' : '') },
+          h('span', { class: 'step-num', text: st.done ? '✓' : String(i + 1) }),
+          h('div', { class: 'step-body' },
+            h('div', { class: 'step-title', text: st.title }),
+            h('div', { class: 'step-text', text: st.text }),
+            st.buttons.filter(Boolean).length ? h('div', { class: 'row step-actions' }, st.buttons) : null)))),
+        goal.id === 'website' ? note('Team Builder keeps what its own editor supports. If something you changed here looks different on the website, it may not be something the website can save.', 'warn') : null);
+    }
+
     return h('div', { class: 'hero' },
-      h('h1', null, 'Build your next look, ', h('span', { text: 'mod-ready.' })),
-      h('p', { text: 'Grab your team straight from the EA Team Builder website, change its name, colors, numbers, helmet and logos here, then save a .json you can import into the MMC editor to make a mod.' }),
+      h('h1', null, 'Where is this team ', h('span', { text: 'headed?' })),
+      h('p', { text: goal ? 'Follow the steps below. You can switch paths any time.' : 'Pick what you want to do and the app walks you through it.' }),
       loaded ? note(`Currently editing ${M.teamTitle(state.payload)}. Loading another team replaces it, so save first.`, 'warn') : null,
-      h('div', { class: 'start-grid', style: 'margin-top:16px' },
-        h('section', { class: 'card start-card' },
-          h('h2', { text: '1 · Get my team from Team Builder' }),
-          h('ol', null,
-            h('li', { text: 'Click the button below. Team Builder opens in its own window.' }),
-            h('li', { text: 'Sign in with your EA account. You only need to do this once.' }),
-            h('li', { text: 'Open your team and click Edit. The app grabs the team file automatically.' })),
-          h('button', { class: 'btn primary', text: 'Open Team Builder', onclick: signIn })),
-        h('section', { class: 'card start-card' },
-          h('h2', { text: '2 · Or open a saved team .json' }),
-          h('p', { class: 'hint', text: 'Any team JSON exported from Team Builder or saved from this app. Your original file is never overwritten.' }),
-          h('button', { class: 'btn', text: 'Open .json file', onclick: openFile })),
-        h('section', { class: 'card start-card' },
-          h('h2', { text: '3 · Or edit a TEAMBUILDER save file' }),
-          h('p', { class: 'hint', text: 'Edit the game\'s TEAMBUILDER save directly, like the Offline Editor: fonts, number colors, spacing and size, helmet finish, brand logo and team info. A verified backup is made first, and edits are saved to a new file.' }),
-          h('div', { class: 'row' },
-            h('button', { class: 'btn', text: 'Open save file', onclick: openSaveFile }),
-            api ? h('button', { class: 'btn small ghost', text: 'Backups folder', onclick: () => api.openBackupsFolder() }) : null))),
+      chooser,
+      steps,
       h('div', { class: 'capture-list' },
         h('div', { class: 'row' },
           h('div', { class: 'section-label', text: 'Teams grabbed this session' }),
           h('div', { class: 'spacer' }),
           api ? h('button', { class: 'btn small ghost', text: 'Open captures folder', onclick: () => api.openCapturesFolder() }) : null),
         captureItems.length ? captureItems : h('p', { class: 'muted small', text: 'Nothing yet. Teams show up here as soon as you open them in the Team Builder window.' })),
-      h('div', { class: 'flow' },
-        h('b', { text: 'Team Builder' }), '→', h('b', { text: 'Edit here' }), '→', h('b', { text: 'Save .json' }), '→',
-        h('b', { text: 'MMC editor import' }), '→', h('b', { text: 'Mod' })));
+      goal ? null : h('div', { class: 'row', style: 'margin-top:16px;gap:8px' },
+        h('span', { class: 'muted small', text: 'Or jump straight in:' }),
+        h('button', { class: 'btn small', text: 'Open Team Builder', onclick: signIn }),
+        h('button', { class: 'btn small', text: 'Open .json file', onclick: openFile }),
+        h('button', { class: 'btn small', text: 'Open save file', onclick: openSaveFile })));
   }
 
   // ---------- Team ----------
@@ -1078,7 +1207,8 @@
     if (!confirmReplace()) return;
     try {
       const c = await api.loadCapture(id);
-      loadPayload(c.text, { kind: 'capture', path: c.path, name: c.name });
+      const known = state.captures.find((x) => x.id === c.id);
+      loadPayload(c.text, { kind: 'capture', path: c.path, name: c.name, id: c.id, url: known && known.url });
     } catch (err) { toast(err.message, 'err'); }
   }
 
@@ -1112,6 +1242,106 @@
     state.savedText = text;
     edited(`Saved to ${r.path}`);
     toast(`Saved. Import ${r.path} into the MMC editor to build your mod.`);
+  }
+
+  // ---------- sending to the Team Builder website ----------
+  function modal(title, ...body) {
+    const close = () => { back.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const box = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      h('h2', { text: title }), body);
+    const back = h('div', { class: 'modal-back', onclick: (e) => { if (e.target === back) close(); } }, box);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(back);
+    return { box, close };
+  }
+
+  async function sendToWebsite() {
+    if (!state.payload || !api) return;
+    if (state.source.kind === 'tbsave') { toast('A TEAMBUILDER save can\'t be sent to the website. Open the team from Team Builder or a .json instead.', 'err'); return; }
+    const problems = M.checkCustomLayers(state.original, state.payload);
+    if (problems.length && !confirm(`Your uploaded images don't all match the team as it was loaded:\n\n• ${problems.slice(0, 8).join('\n• ')}${problems.length > 8 ? `\n…and ${problems.length - 8} more` : ''}\n\nThese layers may show up blank or wrong on the website. Send anyway?`)) return;
+    state.captures = await api.listCaptures();
+
+    if (!state.captures.length) {
+      const m = modal('Open the team on the website first',
+        h('p', { class: 'hint', text: 'The app sends your edits into a team you have open on the Team Builder website, so it needs to know which one. Open Team Builder, sign in, open the team you want to replace and click Edit. Then click Send again.' }),
+        h('div', { class: 'row modal-actions' },
+          h('button', { class: 'btn', text: 'Cancel', onclick: () => m.close() }),
+          h('button', { class: 'btn primary', text: 'Open Team Builder', onclick: () => { m.close(); signIn(); } })));
+      return;
+    }
+
+    // Which website team gets these edits: the one this team came from, unless the user picks another.
+    const own = fromWebsite() && state.captures.find((c) => c.id === state.source.id || (state.source.url && c.url === state.source.url));
+    let pick = own || state.captures[0];
+    const options = state.captures.map((c) => h('label', { class: 'target-option' },
+      h('input', { type: 'radio', name: 'sendTarget', checked: c === pick, onchange: () => { pick = c; } }),
+      h('span', null, h('b', { text: c.teamName }), h('span', { class: 'muted small', text: c === own ? '  · where this team came from' : `  · opened ${new Date(c.time).toLocaleTimeString()}` }))));
+    const m = modal(`Send ${M.teamTitle(state.payload)} to Team Builder`,
+      h('p', { class: 'hint', text: 'The Team Builder window reloads the team you pick below with your edits in it. Nothing changes on EA\'s side until you click Save on the website.' }),
+      h('div', { class: 'section-label', text: 'Replace this website team' }),
+      h('div', { class: 'target-list' }, options),
+      own ? null : note('This team didn\'t come from the website this session. Whatever is in the team you pick is replaced when you save it there (its original is still in the captures folder).', 'warn'),
+      h('div', { class: 'row modal-actions' },
+        h('button', { class: 'btn', text: 'Cancel', onclick: () => m.close() }),
+        h('button', {
+          class: 'btn primary', text: 'Send to Team Builder',
+          onclick: async () => {
+            m.close();
+            const text = M.serialize(state.payload);
+            try {
+              const r = await api.injectTeam({ captureId: pick.id, url: pick.url, text });
+              if (r.error) { toast(r.error, 'err'); return; }
+              state.sentText = text;
+              updateInject(r);
+              setStatus(`Sending to Team Builder: ${pick.teamName}. The Team Builder window is reloading it.`);
+            } catch (err) { toast(err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'err'); }
+          },
+        })));
+  }
+
+  async function stopSending() {
+    updateInject(await api.stopInject());
+    toast('Stopped sending. Team Builder shows whatever is saved on EA\'s side the next time the team loads.');
+  }
+
+  function updateInject(next) {
+    const before = state.inject;
+    state.inject = next || { active: false };
+    if (next && next.error) toast(next.error, 'err');
+    if (next && next.active && next.hits > (before.active ? before.hits || 0 : 0)) {
+      toast(`Team Builder loaded your edited ${next.teamName}. Check it there, then click Save on the website to keep it.`, 'ok',
+        { label: 'Show Team Builder', run: signIn });
+      setStatus('Team Builder has your edits. Click Save on the website to keep them.');
+    }
+    if (!state.inject.active) state.sentText = null;
+    if (state.payload) refreshChrome(); else renderInjectBar();
+    if (state.view === 'home') rerender();
+  }
+
+  function renderInjectBar() {
+    const bar = $('injectBar');
+    const s = state.inject;
+    bar.hidden = !s.active;
+    if (!s.active) { bar.replaceChildren(); bar.dataset.sig = ''; return; }
+    // Rebuild only when something shown changes: a click that blurs a text box
+    // commits its edit, and replacing the buttons then would swallow the click.
+    const sig = JSON.stringify([s.teamName, s.hits > 0, unsentEdits()]);
+    if (bar.dataset.sig === sig) return;
+    bar.dataset.sig = sig;
+    const msg = s.hits > 0
+      ? (unsentEdits()
+        ? `Team Builder is showing ${s.teamName} as you last sent it. You've edited since then.`
+        : `Team Builder is showing your edited ${s.teamName}. Click Save on the website to keep it.`)
+      : `Sending to ${s.teamName}… waiting for the Team Builder window to load it.`;
+    bar.replaceChildren(...[
+      h('span', { class: 'inject-dot' + (s.hits > 0 ? ' live' : '') }),
+      h('span', { class: 'grow', text: msg }),
+      unsentEdits() ? h('button', { class: 'btn small primary', text: 'Send latest edits', onclick: sendToWebsite }) : null,
+      h('button', { class: 'btn small', text: 'Show Team Builder', onclick: signIn }),
+      h('button', { class: 'btn small ghost', text: 'Stop sending', onclick: stopSending }),
+    ].filter(Boolean));
   }
 
   // ---------- color theme ----------
@@ -1151,6 +1381,7 @@
   $('btnSignIn').addEventListener('click', signIn);
   $('btnOpen').addEventListener('click', openFile);
   $('btnSave').addEventListener('click', save);
+  $('btnSend').addEventListener('click', sendToWebsite);
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey)) return;
     if (e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
@@ -1182,6 +1413,8 @@
       if (state.view === 'home') rerender();
     });
     api.onCaptureError((err) => toast(`Couldn't grab the team: ${err.message}`, 'err'));
+    api.onInjectStatus(updateInject);
+    state.inject = await api.injectStatus();
     show('home');
   }
 

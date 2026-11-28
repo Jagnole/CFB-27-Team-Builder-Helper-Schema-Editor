@@ -1,12 +1,14 @@
 # CFB TeamBuilder Studio
 
-A desktop app that grabs your team straight from the EA Sports College Football 27
-Team Builder website, lets you edit it in a clean UI, and saves a team `.json` you
-can import into the MMC editor to build a mod.
+A desktop app for EA Sports College Football 27 Team Builder teams. It edits a
+team in a clean UI and gets it where you want it, by one of three paths. The
+Start page asks which one you're on and walks you through its steps:
 
-```
-Team Builder website → grab team → edit here → Save .json → MMC editor import → mod
-```
+| Path | For | Steps |
+| --- | --- | --- |
+| **Team Builder website** | Console + PC | Grab your team from the website → edit here → **Send to Team Builder** → click Save on the website |
+| **Frosty / MMC mod** | PC | Grab your team or open a `.json` → edit here → **Save .json** → import in the MMC editor |
+| **TEAMBUILDER save file** | PC | Open the save → edit here → **Save TEAMBUILDER file** (a copy; a backup is kept) |
 
 ## Install it (no coding needed)
 
@@ -29,14 +31,19 @@ start each time.
 It replaces two older tools:
 
 - **The Chrome extension** (in this repo's root): it captured the same team JSON,
-  but you edited it in a browser tab and pushed it back to the website.
+  you edited it in a browser tab, and it pushed the edits back to the website.
+  The app does this too (**Send to Team Builder**).
 - **CFB TEAMBUILDER Offline Editor** (Python exe): it edited the in-game
-  TEAMBUILDER save file directly.
+  TEAMBUILDER save file directly. The app does this too.
 
-This app works on the website's team JSON. That is the same file MMC imports, so
-the file you save goes straight into MMC with no conversion step.
+The website's team JSON is the same file MMC imports, so a saved `.json` goes
+straight into MMC with no conversion step.
 
 ## Using it
+
+The Start page asks where the team is headed and shows that path's steps, with
+each step's button and a check mark when it's done. Click **Change** to switch
+paths. The steps below work on any path.
 
 1. **Get from Team Builder.** A Team Builder window opens. Sign in with your EA
    account; the login is remembered for next time. Open your team and click
@@ -88,6 +95,37 @@ the file you save goes straight into MMC with no conversion step.
    - **Raw JSON:** view the exact data, or edit it by hand (advanced).
 4. **Save .json** (Ctrl+S). The app won't let you overwrite the file you opened.
    Import the saved file in the MMC editor.
+
+## Sending a team back to the Team Builder website
+
+This gets your edits onto console as well as PC, through the website, the same
+way the Chrome extension did.
+
+1. Open your team on the website in the Team Builder window (sign in, open the
+   team, click **Edit**). The app grabs it.
+2. Edit it here.
+3. Click **Send to Team Builder** (top right, or on the Start page). Pick the
+   website team to replace. That's normally the one it came from, already
+   selected. The Team Builder window reloads that team with your edits in it.
+4. Look it over in the Team Builder window and click **Save** on the website.
+   That stores it on EA's side like any change made on the site.
+
+How it works: when the website downloads the team's file, the app hands it the
+edited team instead. The app uploads nothing itself; the website's own Save
+does that. Until you click Save there, nothing changes on EA's side.
+
+- A bar under the top bar shows while sending is on. It says when the website
+  has loaded your edits and offers **Send latest edits** if you keep editing.
+  **Stop sending**, or closing the Team Builder window, turns it off, and the
+  site goes back to showing what's saved on EA's side.
+- You can also send a team opened from a `.json`. Open the website team it
+  should replace in the Team Builder window first, then pick it when sending.
+  Its original is in the captures folder.
+- The website keeps what its own editor supports. Vendor logos and helmet
+  shells are known to carry through. If something you changed looks different
+  on the website, the website may not be able to save it; use the MMC path for
+  that.
+- A TEAMBUILDER save file can't be sent to the website; it's a different format.
 
 ## Troubleshooting
 
@@ -143,8 +181,6 @@ remembers your choice.
   team again.
 - **Number size direction isn't fully confirmed.** A higher % should mean
   bigger numbers in-game, based on two players' reports. Check in game.
-- **Pushing edits back to the website.** Not included; the target is MMC. The
-  Chrome extension can still do this.
 
 ## For developers
 
@@ -233,6 +269,12 @@ in `tb-data.json`:
     response body is read straight from the page. This is the same approach as
     extension v0.76. If that path misses, the app re-downloads the same URL in
     the signed-in session.
+  - **Sending to the website** (`src/inject.js`). While a team is being sent,
+    the debugger pauses that team's `nonce-primary.json` download once the
+    real response arrives (Fetch domain, response stage, cache off) and
+    replaces the body with the edited JSON, keeping the real headers. Files
+    are matched by `<n>/bundles-users/<user>/<team>`, so a new nonce still
+    matches. The extension did the same with `chrome.debugger`.
   - **Opening and saving.** The renderer can't touch files directly; open and
     save go through the main process. Saves are written, read back and
     compared before reporting success.

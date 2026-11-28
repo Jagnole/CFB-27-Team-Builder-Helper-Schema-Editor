@@ -9,7 +9,8 @@ picker instead of memorizing cryptic asset codes.
 locally captured data in your own browser and does not touch EA's servers.**
 
 > **New: CFB TeamBuilder Studio.** A desktop app that grabs your team from the
-> Team Builder website, edits it, and saves a `.json` ready for MMC import.
+> Team Builder website and edits it. It can send it back to the website (console
+> and PC), save a `.json` for MMC import, or edit a TEAMBUILDER save file.
 > Download the Windows installer from the **Releases** page; no coding is
 > needed. Details are in [`teambuilder-desktop/`](teambuilder-desktop/README.md).
 

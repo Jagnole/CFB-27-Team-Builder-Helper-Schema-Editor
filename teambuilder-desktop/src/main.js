@@ -7,18 +7,23 @@ const { mergeExtraFonts } = require('./core/model.js');
 const Tdf = require('./core/tdf.js');
 const TbSave = require('./core/tbsave.js');
 const TbPackage = require('./tbpackage.js');
+const Inject = require('./inject.js');
 
 const PREVIEW_DIR = path.join(__dirname, 'assets', 'number-previews');
 const DECAL_PREVIEW_DIR = path.join(__dirname, 'assets', 'decal-previews');
 const TEAM_BUILDER_URL = 'https://www.ea.com/games/ea-sports-college-football/team-builder';
 const EA_PARTITION = 'persist:ea-teambuilder';
-const TEAM_JSON_RE = /^https:\/\/cdn\.mcr\.ea\.com\/\d+\/bundles-users\/[^/]+\/[^/]+\/[^/?#]*nonce-primary\.json(?:[?#].*)?$/i;
+const TEAM_JSON_RE = Inject.TEAM_JSON_RE;
 
 let mainWindow = null;
 let signInWindow = null;
 let dirty = false;
 const captures = [];
 const inFlight = new Set();
+// The edited team currently being sent to the website (see src/inject.js):
+// { assetKey, url, pageUrl, text, teamName, sentAt, hits }.
+let injection = null;
+const debuggerTargets = new Set(); // sign-in window webContents with the debugger attached
 
 const capturesDir = () => path.join(app.getPath('userData'), 'captures');
 const backupsDir = () => path.join(app.getPath('userData'), 'backups');
@@ -95,11 +100,20 @@ function attachDebuggerCapture(wc) {
   try {
     wc.debugger.attach('1.3');
   } catch {
-    return; // e.g. DevTools already open -- the webRequest fallback still covers it
+    return Promise.resolve(); // e.g. DevTools already open -- the webRequest fallback still covers it
   }
+  debuggerTargets.add(wc);
+  wc.once('destroyed', () => debuggerTargets.delete(wc));
   const pending = new Map();
+  const swapped = new Set(); // network ids of responses replaced with a sent team
   wc.debugger.on('message', async (_e, method, params) => {
+    if (method === 'Fetch.requestPaused') {
+      handlePaused(wc, params, swapped);
+      return;
+    }
     if (method === 'Network.responseReceived') {
+      // A swapped response is our own edit coming back, not a new capture.
+      if (swapped.has(params.requestId)) { swapped.delete(params.requestId); return; }
       if (params.response.status === 200 && TEAM_JSON_RE.test(params.response.url)) {
         pending.set(params.requestId, params.response.url);
         recentlyCaptured.set(urlKey(params.response.url), Date.now());
@@ -111,13 +125,92 @@ function attachDebuggerCapture(wc) {
     pending.delete(params.requestId);
     try {
       const { body, base64Encoded } = await wc.debugger.sendCommand('Network.getResponseBody', { requestId: params.requestId });
-      captureFromText(url, base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body);
+      captureFromText(url, base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body, pageUrlOf(wc));
     } catch {
-      fetchAndCapture(session.fromPartition(EA_PARTITION), url);
+      fetchAndCapture(session.fromPartition(EA_PARTITION), url, pageUrlOf(wc));
     }
   });
-  wc.debugger.sendCommand('Network.enable', { maxResourceBufferSize: 32 * 1024 * 1024, maxTotalBufferSize: 96 * 1024 * 1024 })
+  return wc.debugger.sendCommand('Network.enable', { maxResourceBufferSize: 32 * 1024 * 1024, maxTotalBufferSize: 96 * 1024 * 1024 })
+    .then(() => (injection ? interceptOn(wc) : null))
     .catch(() => {});
+}
+
+const pageUrlOf = (wc) => { try { return wc.getURL(); } catch { return ''; } };
+
+// While a team is being sent: pause team-file downloads once their response
+// arrives, and don't let the browser cache answer for the network.
+async function interceptOn(wc) {
+  await wc.debugger.sendCommand('Network.setCacheDisabled', { cacheDisabled: true });
+  await wc.debugger.sendCommand('Fetch.enable', { patterns: [{ urlPattern: Inject.FETCH_PATTERN, requestStage: 'Response' }] });
+}
+
+async function interceptOff(wc) {
+  try { await wc.debugger.sendCommand('Fetch.disable'); } catch { /* window closing */ }
+  try { await wc.debugger.sendCommand('Network.setCacheDisabled', { cacheDisabled: false }); } catch { /* window closing */ }
+}
+
+async function handlePaused(wc, params, swapped) {
+  const url = params.request && params.request.url;
+  const pass = () => wc.debugger.sendCommand('Fetch.continueRequest', { requestId: params.requestId }).catch(() => {});
+  if (!Inject.matches(injection, url) || params.responseStatusCode !== 200) { pass(); return; }
+  const sent = injection;
+  try {
+    if (params.networkId) swapped.add(params.networkId);
+    recentlyCaptured.set(urlKey(url), Date.now()); // keeps the webRequest fallback from re-grabbing it
+    await wc.debugger.sendCommand('Fetch.fulfillRequest', {
+      requestId: params.requestId,
+      responseCode: 200,
+      responseHeaders: Inject.fulfillHeaders(params.responseHeaders),
+      body: Buffer.from(sent.text, 'utf8').toString('base64'),
+    });
+    sent.hits += 1;
+    sent.lastHitAt = Date.now();
+    sendToRenderer('tb:inject-status', publicInjection());
+    if (signInWindow && !signInWindow.isDestroyed()) signInWindow.setTitle(`Team Builder — showing your edited ${sent.teamName}. Click Save on the site to keep it.`);
+  } catch (err) {
+    if (params.networkId) swapped.delete(params.networkId);
+    pass();
+    sendToRenderer('tb:inject-status', { ...publicInjection(), error: `Couldn't hand the team to Team Builder: ${err.message}` });
+  }
+}
+
+const publicInjection = () => (injection
+  ? { active: true, teamName: injection.teamName, url: injection.url, sentAt: injection.sentAt, hits: injection.hits, lastHitAt: injection.lastHitAt || 0, signInOpen: !!(signInWindow && !signInWindow.isDestroyed()) }
+  : { active: false });
+
+async function startInjection({ captureId, url, text }) {
+  const check = Inject.checkTeamText(text);
+  if (!check.ok) return { error: check.error };
+  const target = captures.find((c) => c.id === captureId)
+    || (url && captures.find((c) => Inject.assetKey(c.url) === Inject.assetKey(url)));
+  if (!target) return { error: 'Open that team in the Team Builder window first, so the app knows which team to replace.' };
+  const key = Inject.assetKey(target.url);
+  if (!key) return { error: 'That team\'s web address is not one the app recognizes.' };
+  injection = { assetKey: key, url: target.url, pageUrl: target.pageUrl, text, teamName: target.teamName, sentAt: Date.now(), hits: 0 };
+  if (!signInWindow || signInWindow.isDestroyed()) {
+    openSignIn(target.pageUrl);
+  } else {
+    await Promise.all([...debuggerTargets].map((wc) => interceptOn(wc).catch(() => {})));
+    const wc = signInWindow.webContents;
+    // Reload the team's page (or go to it) so the site downloads the team again.
+    if (target.pageUrl && wc.getURL() !== target.pageUrl && /\/team-builder\//.test(target.pageUrl)) wc.loadURL(target.pageUrl);
+    else wc.reloadIgnoringCache();
+    if (signInWindow.isMinimized()) signInWindow.restore();
+    signInWindow.focus();
+  }
+  signInWindow.setTitle(`Team Builder — loading your edited ${target.teamName}…`);
+  sendToRenderer('tb:inject-status', publicInjection());
+  return publicInjection();
+}
+
+async function stopInjection() {
+  injection = null;
+  await Promise.all([...debuggerTargets].map(interceptOff));
+  // Don't let a cached copy of the edited team outlive sending.
+  await session.fromPartition(EA_PARTITION).clearCache().catch(() => {});
+  if (signInWindow && !signInWindow.isDestroyed()) signInWindow.setTitle('Team Builder — sign in and open your team');
+  sendToRenderer('tb:inject-status', publicInjection());
+  return publicInjection();
 }
 
 function installCapture() {
@@ -125,11 +218,12 @@ function installCapture() {
   ses.webRequest.onCompleted({ urls: ['https://cdn.mcr.ea.com/*'] }, (details) => {
     if (details.statusCode !== 200 || !TEAM_JSON_RE.test(details.url)) return;
     // Give the debugger path a moment; only re-fetch if it didn't catch this one.
-    setTimeout(() => { if (!wasJustCaptured(details.url)) fetchAndCapture(ses, details.url); }, 1500);
+    const page = signInWindow && !signInWindow.isDestroyed() ? pageUrlOf(signInWindow.webContents) : '';
+    setTimeout(() => { if (!wasJustCaptured(details.url)) fetchAndCapture(ses, details.url, page); }, 1500);
   });
 }
 
-function fetchAndCapture(ses, url) {
+function fetchAndCapture(ses, url, pageUrl) {
   const key = urlKey(url);
   if (inFlight.has(key)) return; // our own re-fetch also lands in onCompleted
   inFlight.add(key);
@@ -137,13 +231,13 @@ function fetchAndCapture(ses, url) {
   ses.fetch(url, { cache: 'no-store' })
     .then(async (res) => {
       if (!res.ok) throw new Error(`Team Builder returned HTTP ${res.status} for the team file.`);
-      captureFromText(url, await res.text());
+      captureFromText(url, await res.text(), pageUrl);
     })
     .catch((err) => sendToRenderer('tb:capture-error', { message: err.message }))
     .finally(() => setTimeout(() => inFlight.delete(key), 4000));
 }
 
-function captureFromText(url, text) {
+function captureFromText(url, text, pageUrl) {
   let payload;
   try {
     payload = JSON.parse(text);
@@ -166,7 +260,7 @@ function captureFromText(url, text) {
   fs.writeFileSync(savedTo, text, 'utf8');
 
   const existing = captures.findIndex((c) => urlKey(c.url) === urlKey(url));
-  const entry = { id: `${Date.now()}`, url, teamName, savedTo, time: Date.now(), text };
+  const entry = { id: `${Date.now()}`, url, pageUrl: /\/team-builder\//.test(pageUrl || '') ? pageUrl : '', teamName, savedTo, time: Date.now(), text };
   if (existing >= 0) captures.splice(existing, 1);
   captures.unshift(entry);
   sendToRenderer('tb:captured', publicCapture(entry));
@@ -182,7 +276,7 @@ function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
 }
 
-function openSignIn() {
+function openSignIn(startUrl) {
   if (signInWindow && !signInWindow.isDestroyed()) {
     signInWindow.focus();
     return;
@@ -195,15 +289,28 @@ function openSignIn() {
     webPreferences: { partition: EA_PARTITION, contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   signInWindow.setMenuBarVisibility(false);
+  // Keep the window title for the app's own status (sign in / showing your edits).
+  signInWindow.on('page-title-updated', (e) => e.preventDefault());
   // EA's login can open its own popup; keep it in the same signed-in session.
   signInWindow.webContents.setWindowOpenHandler(() => ({
     action: 'allow',
     overrideBrowserWindowOptions: { webPreferences: { partition: EA_PARTITION, contextIsolation: true, sandbox: true } },
   }));
-  attachDebuggerCapture(signInWindow.webContents);
-  signInWindow.webContents.on('did-create-window', (child) => attachDebuggerCapture(child.webContents));
-  signInWindow.loadURL(TEAM_BUILDER_URL);
-  signInWindow.on('closed', () => { signInWindow = null; });
+  const win = signInWindow;
+  win.webContents.on('did-create-window', (child) => attachDebuggerCapture(child.webContents));
+  // The debugger only answers once the window has a page, so start on a blank
+  // one and load the site after it's listening (a team being sent can't slip past).
+  const ready = attachDebuggerCapture(win.webContents);
+  win.loadURL('about:blank')
+    .then(() => ready)
+    .catch(() => {})
+    .then(() => { if (!win.isDestroyed()) win.loadURL(startUrl || TEAM_BUILDER_URL); });
+  signInWindow.on('closed', () => {
+    signInWindow = null;
+    // Sending ends with the window: the next time it opens, the site shows
+    // whatever is saved on EA's side.
+    if (injection) stopInjection();
+  });
 }
 
 function samePath(a, b) {
@@ -234,12 +341,16 @@ function registerIpc() {
 
   ipcMain.handle('tb:open-signin', () => { openSignIn(); });
 
+  ipcMain.handle('tb:inject-team', (_e, args) => startInjection(args || {}));
+  ipcMain.handle('tb:stop-inject', () => stopInjection());
+  ipcMain.handle('tb:inject-status', () => publicInjection());
+
   ipcMain.handle('tb:list-captures', () => captures.map(publicCapture));
 
   ipcMain.handle('tb:load-capture', (_e, id) => {
     const c = captures.find((x) => x.id === id);
     if (!c) throw new Error('That capture is no longer available.');
-    return { text: c.text, name: c.teamName, path: c.savedTo };
+    return { id: c.id, text: c.text, name: c.teamName, path: c.savedTo };
   });
 
   // Opens a team .json or, detected by its header, a TEAMBUILDER save file.
