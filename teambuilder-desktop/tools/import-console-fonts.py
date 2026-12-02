@@ -1,7 +1,7 @@
 """Builds the console-safe number font list (fonts the Team Builder website
 saves) from a JAGTOOL gallery: JAGTOOL_GALLERY.txt plus its previews/ folder.
 
-  python tools/import-console-fonts.py <folder with JAGTOOL_GALLERY.txt>
+  python tools/import-console-fonts.py <folder with JAGTOOL_GALLERY.txt> [--textures <folder of NUM_Array .dds>]
 
 Writes src/data/console-fonts.json and src/assets/console-previews/NN.jpg
 (the jersey renders, cropped to the chest and shrunk to 240 px wide).
@@ -13,7 +13,8 @@ ContentShared/. Each one is matched against the font paths the app already
 knows from real team files (catalog, number previews, tint maps) and the real
 path is used ("verified": "path"). Otherwise, if the file name is in the
 gallery folder's FONT_PROFILES_CHECKLIST.md (names from real uniform files),
-that spelling is used with the listed folder ("verified": "name"). Anything
+or matches a texture file in --textures, that spelling is used with the
+listed folder ("verified": "name"). Anything
 else keeps the hint with a repaired ending ("verified": false), and the app
 marks it as unconfirmed.
 """
@@ -23,6 +24,12 @@ import re
 import sys
 
 from PIL import Image
+
+# List entries that name a different file than the one the render shows.
+# Checked by eye against the gallery render before adding.
+ALIASES = {
+    'RICE_Jersey_2023_NUM_Array': 'RICE_Jersey_2021_NUM_Array',  # Rice render = the 2021 texture (notched 8)
+}
 
 SCHOOLS = {
     'UAB': 'UAB', 'ODU': 'Old Dominion', 'KENT': 'Kent State', 'CCAR': 'Coastal Carolina', 'LOU': 'Louisville',
@@ -67,19 +74,28 @@ def known_paths(root):
     return found
 
 
-def checklist_names(folder):
-    """File names from the gallery's FONT_PROFILES_CHECKLIST.md, keyed by lower case."""
+def checklist_names(folder, textures=None):
+    """Known font file names, keyed by lower case: the gallery's
+    FONT_PROFILES_CHECKLIST.md, then the .dds files in textures (their exact
+    spelling wins)."""
+    names = {}
     try:
         text = open(os.path.join(folder, 'FONT_PROFILES_CHECKLIST.md'), encoding='utf-8').read()
+        names.update({n.lower(): n for n in re.findall(r'`([A-Za-z0-9_]+_NUM_Array)`', text, flags=re.I)})
     except OSError:
-        return {}
-    return {n.lower(): n for n in re.findall(r'`([A-Za-z0-9_]+_NUM_Array)`', text, flags=re.I)}
+        pass
+    if textures:
+        for f in os.listdir(textures):
+            if f.lower().endswith('.dds'):
+                names[f[:-4].lower()] = f[:-4]
+    return names
 
 
 def resolve(hint, known, names):
     """(real path, how it was confirmed) for a listed path."""
     name = hint.split('/')[-1]
     name = re.sub(r'_num_arr?a?y?$', '_NUM_Array', name, flags=re.I)  # cut-off endings
+    name = next((v for k, v in ALIASES.items() if k.lower() == name.lower()), name)
     folder = hint.rsplit('/', 1)[0]
     tails = [folder]
     for a, b in (('ContentShared/', 'content/'), ('content/', 'ContentShared/')):
@@ -97,10 +113,10 @@ def resolve(hint, known, names):
     return f'{folder}/{name}', False
 
 
-def main(folder):
+def main(folder, textures=None):
     root = os.path.join(os.path.dirname(__file__), '..')
     known = known_paths(root)
-    names = checklist_names(folder)
+    names = checklist_names(folder, textures)
     out_dir = os.path.join(root, 'src', 'assets', 'console-previews')
     os.makedirs(out_dir, exist_ok=True)
     fonts = []
@@ -133,6 +149,12 @@ def main(folder):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        sys.exit('usage: python tools/import-console-fonts.py <folder with JAGTOOL_GALLERY.txt>')
-    main(sys.argv[1])
+    args = sys.argv[1:]
+    tex = None
+    if '--textures' in args:
+        i = args.index('--textures')
+        tex = args[i + 1]
+        del args[i:i + 2]
+    if len(args) != 1:
+        sys.exit('usage: python tools/import-console-fonts.py <folder with JAGTOOL_GALLERY.txt> [--textures <folder>]')
+    main(args[0], tex)

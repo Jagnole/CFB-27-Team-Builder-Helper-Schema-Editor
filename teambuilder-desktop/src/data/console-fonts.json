@@ -42,9 +42,9 @@
    "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/LOU_jersey_2021_NUM_Array"
   },
   {
-   "displayName": "RICE_Jersey_2023_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/RICE_Jersey_2023_NUM_Array",
-   "label": "Rice (2023)",
+   "displayName": "RICE_Jersey_2021_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/RICE_Jersey_2021_NUM_Array",
+   "label": "Rice (2021)",
    "preview": "06.jpg",
    "verified": "name",
    "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/RICE_Jersey_2023_NUM_Array"
@@ -130,11 +130,11 @@
    "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/ARST_jersey_2023_02_NUM_Array"
   },
   {
-   "displayName": "standard_jersey_2023_MSU_NUM_Array",
-   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/standard_jersey_2023_MSU_NUM_Array",
+   "displayName": "Standard_Jersey_2023_MSU_NUM_Array",
+   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Standard_Jersey_2023_MSU_NUM_Array",
    "label": "Michigan State standard (2023)",
    "preview": "17.jpg",
-   "verified": false,
+   "verified": "name",
    "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/standard_jersey_2023_MSU_NUM_Array"
   },
   {
@@ -142,7 +142,7 @@
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedAllLeague_NUM_Array",
    "label": "Nike Stroked All-League",
    "preview": "18.jpg",
-   "verified": false,
+   "verified": "name",
    "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedAllLeague_NUM_Array"
   },
   {
@@ -166,7 +166,7 @@
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBoulder_NUM_Array",
    "label": "Nike Stroked Boulder",
    "preview": "21.jpg",
-   "verified": false,
+   "verified": "name",
    "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBoulder_NUM_Array"
   },
   {
@@ -174,7 +174,7 @@
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBoulder2_NUM_Array",
    "label": "Nike Stroked Boulder 2",
    "preview": "22.jpg",
-   "verified": false,
+   "verified": "name",
    "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBoulder2_NUM_Array"
   },
   {
@@ -190,7 +190,7 @@
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBureau2_NUM_Array",
    "label": "Nike Stroked Bureau 2",
    "preview": "24.jpg",
-   "verified": false,
+   "verified": "name",
    "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBureau2_NUM_Array"
   },
   {
@@ -206,7 +206,7 @@
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedFullBlock4_NUM_Array",
    "label": "Nike Stroked Full Block 4",
    "preview": "26.jpg",
-   "verified": false,
+   "verified": "name",
    "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedFullBlock4_NUM_Array"
   },
   {
@@ -222,7 +222,7 @@
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedMichiganState2_NUM_Array",
    "label": "Nike Stroked Michigan State 2",
    "preview": "28.jpg",
-   "verified": false,
+   "verified": "name",
    "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedMichiganState2_NUM_Array"
   },
   {
@@ -238,7 +238,7 @@
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedWideAllLeague_NUM_Array",
    "label": "Nike Stroked Wide All-League",
    "preview": "30.jpg",
-   "verified": false,
+   "verified": "name",
    "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedWideAllLeague_NUM_Array"
   },
   {

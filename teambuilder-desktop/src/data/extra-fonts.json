@@ -1,103 +1,2735 @@
 {
-  "about": "Number fonts added after the extension v0.76 catalog (tb-data.json). Merged in at startup by mergeExtraFonts in src/core/model.js. Each font needs its texture path here, a preview from tools/dds-digits.py + tools/add-number-preview.js, and ideally a layout profile from the jersey's partItem XML.",
-  "fonts": [
-    {
-      "displayName": "ORE_Jersey_2026_Origin_Of_Speed_NUM_Array",
-      "path": "content/characters/player/parts/uniforms/jerseys/numbers/ORE_Jersey_2026_Origin_Of_Speed_NUM_Array",
-      "label": "Oregon (2026 Origin of Speed)",
-      "source": "U_ORE_JERSEY_2026_SPEED (Speed Jersey)",
-      "spacingSource": "Estimated with tools/tune-number-spacing.js (matches game values within ~0.02 on known fonts). The item file default of -0.51 overlaps these wider digits by ~19px. Replace with the partItem ORE_JERSEY_2026_SPEED values when available.",
-      "notes": "Shield-shaped font: texture layers 10-19 are the left (tens) digit, 0-9 the right digit and single digits."
-    }
-  ],
-  "layoutProfiles": {
-    "ORE_Jersey_2026_Origin_Of_Speed_NUM_Array": {
-      "numberSpacing": -0.3,
-      "playerNumberAdjust": [
-        {
-          "number": 10,
-          "width": -0.4
-        },
-        {
-          "number": 11,
-          "width": -0.6
-        },
-        {
-          "number": 12,
-          "width": -0.39
-        },
-        {
-          "number": 13,
-          "width": -0.39
-        },
-        {
-          "number": 14,
-          "width": -0.43
-        },
-        {
-          "number": 15,
-          "width": -0.39
-        },
-        {
-          "number": 16,
-          "width": -0.4
-        },
-        {
-          "number": 17,
-          "width": -0.45
-        },
-        {
-          "number": 18,
-          "width": -0.4
-        },
-        {
-          "number": 19,
-          "width": -0.39
-        },
-        {
-          "number": 21,
-          "width": -0.42
-        },
-        {
-          "number": 31,
-          "width": -0.42
-        },
-        {
-          "number": 41,
-          "width": -0.42
-        },
-        {
-          "number": 51,
-          "width": -0.42
-        },
-        {
-          "number": 61,
-          "width": -0.42
-        },
-        {
-          "number": 71,
-          "width": -0.42
-        },
-        {
-          "number": 81,
-          "width": -0.43
-        },
-        {
-          "number": 91,
-          "width": -0.42
-        }
-      ]
-    }
-  },
-  "tintChannels": {
-    "content/characters/player/parts/uniforms/jerseys/numbers/ore_jersey_2026_origin_of_speed_num_array": {
-      "channels": [
-        "colorR",
-        "colorG",
-        "colorB"
-      ],
-      "sampleSize": 1,
-      "distinct": true
-    }
+ "about": "Number fonts added after the extension v0.76 catalog (tb-data.json). Merged in at startup by mergeExtraFonts in src/core/model.js. Each font needs its texture path here, a preview from tools/dds-digits.py + tools/add-number-preview.js, and ideally a layout profile from the jersey's partItem XML.",
+ "fonts": [
+  {
+   "displayName": "ORE_Jersey_2026_Origin_Of_Speed_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/ORE_Jersey_2026_Origin_Of_Speed_NUM_Array",
+   "label": "Oregon (2026 Origin of Speed)",
+   "source": "U_ORE_JERSEY_2026_SPEED (Speed Jersey)",
+   "spacingSource": "Estimated with tools/tune-number-spacing.js (matches game values within ~0.02 on known fonts). The item file default of -0.51 overlaps these wider digits by ~19px. Replace with the partItem ORE_JERSEY_2026_SPEED values when available.",
+   "notes": "Shield-shaped font: texture layers 10-19 are the left (tens) digit, 0-9 the right digit and single digits."
   }
+ ],
+ "layoutProfiles": {
+  "ORE_Jersey_2026_Origin_Of_Speed_NUM_Array": {
+   "numberSpacing": -0.3,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.4
+    },
+    {
+     "number": 11,
+     "width": -0.6
+    },
+    {
+     "number": 12,
+     "width": -0.39
+    },
+    {
+     "number": 13,
+     "width": -0.39
+    },
+    {
+     "number": 14,
+     "width": -0.43
+    },
+    {
+     "number": 15,
+     "width": -0.39
+    },
+    {
+     "number": 16,
+     "width": -0.4
+    },
+    {
+     "number": 17,
+     "width": -0.45
+    },
+    {
+     "number": 18,
+     "width": -0.4
+    },
+    {
+     "number": 19,
+     "width": -0.39
+    },
+    {
+     "number": 21,
+     "width": -0.42
+    },
+    {
+     "number": 31,
+     "width": -0.42
+    },
+    {
+     "number": 41,
+     "width": -0.42
+    },
+    {
+     "number": 51,
+     "width": -0.42
+    },
+    {
+     "number": 61,
+     "width": -0.42
+    },
+    {
+     "number": 71,
+     "width": -0.42
+    },
+    {
+     "number": 81,
+     "width": -0.43
+    },
+    {
+     "number": 91,
+     "width": -0.42
+    }
+   ]
+  },
+  "LOU_Jersey_2021_NUM_Array": {
+   "numberSpacing": -0.5,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.61
+    },
+    {
+     "number": 11,
+     "width": -0.7
+    },
+    {
+     "number": 12,
+     "width": -0.61
+    },
+    {
+     "number": 13,
+     "width": -0.61
+    },
+    {
+     "number": 14,
+     "width": -0.61
+    },
+    {
+     "number": 15,
+     "width": -0.61
+    },
+    {
+     "number": 16,
+     "width": -0.61
+    },
+    {
+     "number": 17,
+     "width": -0.63
+    },
+    {
+     "number": 18,
+     "width": -0.61
+    },
+    {
+     "number": 19,
+     "width": -0.61
+    },
+    {
+     "number": 21,
+     "width": -0.61
+    },
+    {
+     "number": 23,
+     "width": -0.56
+    },
+    {
+     "number": 27,
+     "width": -0.54
+    },
+    {
+     "number": 31,
+     "width": -0.6
+    },
+    {
+     "number": 41,
+     "width": -0.6
+    },
+    {
+     "number": 51,
+     "width": -0.6
+    },
+    {
+     "number": 61,
+     "width": -0.61
+    },
+    {
+     "number": 67,
+     "width": -0.54
+    },
+    {
+     "number": 71,
+     "width": -0.6
+    },
+    {
+     "number": 76,
+     "width": -0.59
+    },
+    {
+     "number": 81,
+     "width": -0.61
+    },
+    {
+     "number": 91,
+     "width": -0.61
+    },
+    {
+     "number": 97,
+     "width": -0.58
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "RICE_Jersey_2021_NUM_Array": {
+   "numberSpacing": -0.6,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.71
+    },
+    {
+     "number": 11,
+     "width": -0.73
+    },
+    {
+     "number": 12,
+     "width": -0.7
+    },
+    {
+     "number": 13,
+     "width": -0.7
+    },
+    {
+     "number": 14,
+     "width": -0.75
+    },
+    {
+     "number": 15,
+     "width": -0.71
+    },
+    {
+     "number": 16,
+     "width": -0.67
+    },
+    {
+     "number": 17,
+     "width": -0.7
+    },
+    {
+     "number": 18,
+     "width": -0.7
+    },
+    {
+     "number": 19,
+     "width": -0.75
+    },
+    {
+     "number": 24,
+     "width": -0.69
+    },
+    {
+     "number": 29,
+     "width": -0.65
+    },
+    {
+     "number": 31,
+     "width": -0.64
+    },
+    {
+     "number": 34,
+     "width": -0.65
+    },
+    {
+     "number": 39,
+     "width": -0.65
+    },
+    {
+     "number": 41,
+     "width": -0.64
+    },
+    {
+     "number": 42,
+     "width": -0.55
+    },
+    {
+     "number": 46,
+     "width": -0.53
+    },
+    {
+     "number": 48,
+     "width": -0.55
+    },
+    {
+     "number": 51,
+     "width": -0.64
+    },
+    {
+     "number": 56,
+     "width": -0.55
+    },
+    {
+     "number": 60,
+     "width": -0.64
+    },
+    {
+     "number": 61,
+     "width": -0.67
+    },
+    {
+     "number": 64,
+     "width": -0.67
+    },
+    {
+     "number": 65,
+     "width": -0.64
+    },
+    {
+     "number": 69,
+     "width": -0.67
+    },
+    {
+     "number": 71,
+     "width": -0.64
+    },
+    {
+     "number": 74,
+     "width": -0.72
+    },
+    {
+     "number": 79,
+     "width": -0.65
+    },
+    {
+     "number": 81,
+     "width": -0.64
+    },
+    {
+     "number": 84,
+     "width": -0.65
+    },
+    {
+     "number": 89,
+     "width": -0.65
+    },
+    {
+     "number": 92,
+     "width": -0.55
+    },
+    {
+     "number": 93,
+     "width": -0.55
+    },
+    {
+     "number": 96,
+     "width": -0.53
+    },
+    {
+     "number": 97,
+     "width": -0.55
+    },
+    {
+     "number": 98,
+     "width": -0.55
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "TXST_Jersey_2021_NUM_Array": {
+   "numberSpacing": -0.57,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.65
+    },
+    {
+     "number": 11,
+     "width": -0.73
+    },
+    {
+     "number": 12,
+     "width": -0.65
+    },
+    {
+     "number": 13,
+     "width": -0.65
+    },
+    {
+     "number": 14,
+     "width": -0.7
+    },
+    {
+     "number": 15,
+     "width": -0.65
+    },
+    {
+     "number": 16,
+     "width": -0.65
+    },
+    {
+     "number": 17,
+     "width": -0.7
+    },
+    {
+     "number": 18,
+     "width": -0.65
+    },
+    {
+     "number": 19,
+     "width": -0.65
+    },
+    {
+     "number": 21,
+     "width": -0.65
+    },
+    {
+     "number": 31,
+     "width": -0.65
+    },
+    {
+     "number": 41,
+     "width": -0.65
+    },
+    {
+     "number": 47,
+     "width": -0.62
+    },
+    {
+     "number": 51,
+     "width": -0.65
+    },
+    {
+     "number": 61,
+     "width": -0.65
+    },
+    {
+     "number": 71,
+     "width": -0.65
+    },
+    {
+     "number": 74,
+     "width": -0.62
+    },
+    {
+     "number": 81,
+     "width": -0.65
+    },
+    {
+     "number": 91,
+     "width": -0.65
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "JVST_Jersey_2023_NUM_Array": {
+   "numberSpacing": -0.55,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.68
+    },
+    {
+     "number": 11,
+     "width": -0.81
+    },
+    {
+     "number": 12,
+     "width": -0.68
+    },
+    {
+     "number": 13,
+     "width": -0.68
+    },
+    {
+     "number": 14,
+     "width": -0.68
+    },
+    {
+     "number": 15,
+     "width": -0.68
+    },
+    {
+     "number": 16,
+     "width": -0.68
+    },
+    {
+     "number": 17,
+     "width": -0.68
+    },
+    {
+     "number": 18,
+     "width": -0.68
+    },
+    {
+     "number": 19,
+     "width": -0.68
+    },
+    {
+     "number": 21,
+     "width": -0.68
+    },
+    {
+     "number": 24,
+     "width": -0.6
+    },
+    {
+     "number": 31,
+     "width": -0.68
+    },
+    {
+     "number": 41,
+     "width": -0.68
+    },
+    {
+     "number": 43,
+     "width": -0.61
+    },
+    {
+     "number": 45,
+     "width": -0.61
+    },
+    {
+     "number": 47,
+     "width": -0.61
+    },
+    {
+     "number": 49,
+     "width": -0.61
+    },
+    {
+     "number": 51,
+     "width": -0.68
+    },
+    {
+     "number": 61,
+     "width": -0.68
+    },
+    {
+     "number": 71,
+     "width": -0.68
+    },
+    {
+     "number": 74,
+     "width": -0.7
+    },
+    {
+     "number": 81,
+     "width": -0.68
+    },
+    {
+     "number": 91,
+     "width": -0.68
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Standard_Jersey_2021_BALL_NUM_Array": {
+   "numberSpacing": -0.45,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.55
+    },
+    {
+     "number": 11,
+     "width": -0.65
+    },
+    {
+     "number": 12,
+     "width": -0.55
+    },
+    {
+     "number": 13,
+     "width": -0.55
+    },
+    {
+     "number": 14,
+     "width": -0.59
+    },
+    {
+     "number": 15,
+     "width": -0.55
+    },
+    {
+     "number": 16,
+     "width": -0.55
+    },
+    {
+     "number": 17,
+     "width": -0.6
+    },
+    {
+     "number": 18,
+     "width": -0.55
+    },
+    {
+     "number": 19,
+     "width": -0.55
+    },
+    {
+     "number": 21,
+     "width": -0.55
+    },
+    {
+     "number": 31,
+     "width": -0.55
+    },
+    {
+     "number": 41,
+     "width": -0.54
+    },
+    {
+     "number": 44,
+     "width": -0.41
+    },
+    {
+     "number": 47,
+     "width": -0.49
+    },
+    {
+     "number": 51,
+     "width": -0.55
+    },
+    {
+     "number": 61,
+     "width": -0.55
+    },
+    {
+     "number": 71,
+     "width": -0.55
+    },
+    {
+     "number": 74,
+     "width": -0.51
+    },
+    {
+     "number": 81,
+     "width": -0.55
+    },
+    {
+     "number": 91,
+     "width": -0.55
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "FIU_Jersey_2021_NUM_Array": {
+   "numberSpacing": -0.38,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.47
+    },
+    {
+     "number": 11,
+     "width": -0.56
+    },
+    {
+     "number": 12,
+     "width": -0.47
+    },
+    {
+     "number": 13,
+     "width": -0.47
+    },
+    {
+     "number": 14,
+     "width": -0.56
+    },
+    {
+     "number": 15,
+     "width": -0.47
+    },
+    {
+     "number": 16,
+     "width": -0.47
+    },
+    {
+     "number": 17,
+     "width": -0.47
+    },
+    {
+     "number": 18,
+     "width": -0.47
+    },
+    {
+     "number": 19,
+     "width": -0.47
+    },
+    {
+     "number": 21,
+     "width": -0.47
+    },
+    {
+     "number": 31,
+     "width": -0.47
+    },
+    {
+     "number": 41,
+     "width": -0.47
+    },
+    {
+     "number": 51,
+     "width": -0.47
+    },
+    {
+     "number": 61,
+     "width": -0.47
+    },
+    {
+     "number": 71,
+     "width": -0.47
+    },
+    {
+     "number": 74,
+     "width": -0.49
+    },
+    {
+     "number": 81,
+     "width": -0.47
+    },
+    {
+     "number": 91,
+     "width": -0.47
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "UTSA_Jersey_2021_NUM_Array": {
+   "numberSpacing": -0.55,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.62
+    },
+    {
+     "number": 11,
+     "width": -0.7
+    },
+    {
+     "number": 12,
+     "width": -0.63
+    },
+    {
+     "number": 13,
+     "width": -0.64
+    },
+    {
+     "number": 14,
+     "width": -0.62
+    },
+    {
+     "number": 15,
+     "width": -0.61
+    },
+    {
+     "number": 16,
+     "width": -0.65
+    },
+    {
+     "number": 17,
+     "width": -0.62
+    },
+    {
+     "number": 18,
+     "width": -0.64
+    },
+    {
+     "number": 19,
+     "width": -0.63
+    },
+    {
+     "number": 20,
+     "width": -0.47
+    },
+    {
+     "number": 23,
+     "width": -0.46
+    },
+    {
+     "number": 24,
+     "width": -0.45
+    },
+    {
+     "number": 25,
+     "width": -0.45
+    },
+    {
+     "number": 26,
+     "width": -0.5
+    },
+    {
+     "number": 27,
+     "width": -0.51
+    },
+    {
+     "number": 28,
+     "width": -0.47
+    },
+    {
+     "number": 29,
+     "width": -0.49
+    },
+    {
+     "number": 31,
+     "width": -0.6
+    },
+    {
+     "number": 32,
+     "width": -0.59
+    },
+    {
+     "number": 34,
+     "width": -0.5
+    },
+    {
+     "number": 35,
+     "width": -0.5
+    },
+    {
+     "number": 41,
+     "width": -0.66
+    },
+    {
+     "number": 42,
+     "width": -0.59
+    },
+    {
+     "number": 44,
+     "width": -0.5
+    },
+    {
+     "number": 45,
+     "width": -0.5
+    },
+    {
+     "number": 49,
+     "width": -0.59
+    },
+    {
+     "number": 51,
+     "width": -0.65
+    },
+    {
+     "number": 52,
+     "width": -0.63
+    },
+    {
+     "number": 55,
+     "width": -0.51
+    },
+    {
+     "number": 57,
+     "width": -0.62
+    },
+    {
+     "number": 60,
+     "width": -0.5
+    },
+    {
+     "number": 61,
+     "width": -0.65
+    },
+    {
+     "number": 62,
+     "width": -0.6
+    },
+    {
+     "number": 63,
+     "width": -0.51
+    },
+    {
+     "number": 64,
+     "width": -0.49
+    },
+    {
+     "number": 65,
+     "width": -0.48
+    },
+    {
+     "number": 67,
+     "width": -0.6
+    },
+    {
+     "number": 68,
+     "width": -0.5
+    },
+    {
+     "number": 71,
+     "width": -0.65
+    },
+    {
+     "number": 72,
+     "width": -0.65
+    },
+    {
+     "number": 73,
+     "width": -0.61
+    },
+    {
+     "number": 74,
+     "width": -0.65
+    },
+    {
+     "number": 76,
+     "width": -0.64
+    },
+    {
+     "number": 77,
+     "width": -0.6
+    },
+    {
+     "number": 78,
+     "width": -0.6
+    },
+    {
+     "number": 80,
+     "width": -0.51
+    },
+    {
+     "number": 81,
+     "width": -0.6
+    },
+    {
+     "number": 82,
+     "width": -0.59
+    },
+    {
+     "number": 83,
+     "width": -0.51
+    },
+    {
+     "number": 84,
+     "width": -0.49
+    },
+    {
+     "number": 85,
+     "width": -0.49
+    },
+    {
+     "number": 88,
+     "width": -0.51
+    },
+    {
+     "number": 90,
+     "width": -0.51
+    },
+    {
+     "number": 91,
+     "width": -0.62
+    },
+    {
+     "number": 92,
+     "width": -0.6
+    },
+    {
+     "number": 93,
+     "width": -0.59
+    },
+    {
+     "number": 97,
+     "width": -0.59
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "ARST_Jersey_2023_02_NUM_Array": {
+   "numberSpacing": -0.48,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.64
+    },
+    {
+     "number": 11,
+     "width": -0.73
+    },
+    {
+     "number": 12,
+     "width": -0.64
+    },
+    {
+     "number": 13,
+     "width": -0.64
+    },
+    {
+     "number": 14,
+     "width": -0.64
+    },
+    {
+     "number": 15,
+     "width": -0.64
+    },
+    {
+     "number": 16,
+     "width": -0.64
+    },
+    {
+     "number": 17,
+     "width": -0.64
+    },
+    {
+     "number": 18,
+     "width": -0.64
+    },
+    {
+     "number": 19,
+     "width": -0.64
+    },
+    {
+     "number": 21,
+     "width": -0.57
+    },
+    {
+     "number": 24,
+     "width": -0.52
+    },
+    {
+     "number": 31,
+     "width": -0.57
+    },
+    {
+     "number": 41,
+     "width": -0.62
+    },
+    {
+     "number": 43,
+     "width": -0.53
+    },
+    {
+     "number": 45,
+     "width": -0.53
+    },
+    {
+     "number": 47,
+     "width": -0.53
+    },
+    {
+     "number": 49,
+     "width": -0.53
+    },
+    {
+     "number": 51,
+     "width": -0.63
+    },
+    {
+     "number": 61,
+     "width": -0.59
+    },
+    {
+     "number": 71,
+     "width": -0.6
+    },
+    {
+     "number": 74,
+     "width": -0.59
+    },
+    {
+     "number": 81,
+     "width": -0.57
+    },
+    {
+     "number": 91,
+     "width": -0.57
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Standard_Jersey_2023_MSU_NUM_Array": {
+   "numberSpacing": -0.41,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.52
+    },
+    {
+     "number": 11,
+     "width": -0.63
+    },
+    {
+     "number": 12,
+     "width": -0.52
+    },
+    {
+     "number": 13,
+     "width": -0.52
+    },
+    {
+     "number": 14,
+     "width": -0.49
+    },
+    {
+     "number": 15,
+     "width": -0.53
+    },
+    {
+     "number": 16,
+     "width": -0.52
+    },
+    {
+     "number": 17,
+     "width": -0.51
+    },
+    {
+     "number": 18,
+     "width": -0.52
+    },
+    {
+     "number": 19,
+     "width": -0.52
+    },
+    {
+     "number": 21,
+     "width": -0.52
+    },
+    {
+     "number": 24,
+     "width": -0.45
+    },
+    {
+     "number": 31,
+     "width": -0.52
+    },
+    {
+     "number": 41,
+     "width": -0.55
+    },
+    {
+     "number": 44,
+     "width": -0.35
+    },
+    {
+     "number": 51,
+     "width": -0.54
+    },
+    {
+     "number": 54,
+     "width": -0.37
+    },
+    {
+     "number": 61,
+     "width": -0.52
+    },
+    {
+     "number": 71,
+     "width": -0.51
+    },
+    {
+     "number": 74,
+     "width": -0.55
+    },
+    {
+     "number": 81,
+     "width": -0.52
+    },
+    {
+     "number": 91,
+     "width": -0.52
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedAllLeague_NUM_Array": {
+   "numberSpacing": -0.48,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.62
+    },
+    {
+     "number": 11,
+     "width": -0.72
+    },
+    {
+     "number": 12,
+     "width": -0.65
+    },
+    {
+     "number": 13,
+     "width": -0.65
+    },
+    {
+     "number": 14,
+     "width": -0.67
+    },
+    {
+     "number": 15,
+     "width": -0.61
+    },
+    {
+     "number": 16,
+     "width": -0.63
+    },
+    {
+     "number": 17,
+     "width": -0.62
+    },
+    {
+     "number": 18,
+     "width": -0.65
+    },
+    {
+     "number": 19,
+     "width": -0.65
+    },
+    {
+     "number": 21,
+     "width": -0.55
+    },
+    {
+     "number": 24,
+     "width": -0.55
+    },
+    {
+     "number": 30,
+     "width": -0.44
+    },
+    {
+     "number": 31,
+     "width": -0.54
+    },
+    {
+     "number": 35,
+     "width": -0.43
+    },
+    {
+     "number": 37,
+     "width": -0.44
+    },
+    {
+     "number": 40,
+     "width": -0.44
+    },
+    {
+     "number": 41,
+     "width": -0.6
+    },
+    {
+     "number": 43,
+     "width": -0.53
+    },
+    {
+     "number": 45,
+     "width": -0.43
+    },
+    {
+     "number": 51,
+     "width": -0.6
+    },
+    {
+     "number": 54,
+     "width": -0.52
+    },
+    {
+     "number": 61,
+     "width": -0.56
+    },
+    {
+     "number": 64,
+     "width": -0.51
+    },
+    {
+     "number": 71,
+     "width": -0.55
+    },
+    {
+     "number": 74,
+     "width": -0.63
+    },
+    {
+     "number": 80,
+     "width": -0.44
+    },
+    {
+     "number": 81,
+     "width": -0.54
+    },
+    {
+     "number": 85,
+     "width": -0.43
+    },
+    {
+     "number": 87,
+     "width": -0.44
+    },
+    {
+     "number": 90,
+     "width": -0.44
+    },
+    {
+     "number": 91,
+     "width": -0.54
+    },
+    {
+     "number": 95,
+     "width": -0.43
+    },
+    {
+     "number": 97,
+     "width": -0.44
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Standard_Jersey_2021_MRSH_NUM_Array": {
+   "numberSpacing": -0.39,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.55
+    },
+    {
+     "number": 11,
+     "width": -0.65
+    },
+    {
+     "number": 12,
+     "width": -0.55
+    },
+    {
+     "number": 13,
+     "width": -0.55
+    },
+    {
+     "number": 14,
+     "width": -0.55
+    },
+    {
+     "number": 15,
+     "width": -0.55
+    },
+    {
+     "number": 16,
+     "width": -0.55
+    },
+    {
+     "number": 17,
+     "width": -0.55
+    },
+    {
+     "number": 18,
+     "width": -0.55
+    },
+    {
+     "number": 19,
+     "width": -0.55
+    },
+    {
+     "number": 21,
+     "width": -0.49
+    },
+    {
+     "number": 31,
+     "width": -0.48
+    },
+    {
+     "number": 41,
+     "width": -0.55
+    },
+    {
+     "number": 47,
+     "width": -0.46
+    },
+    {
+     "number": 51,
+     "width": -0.48
+    },
+    {
+     "number": 61,
+     "width": -0.48
+    },
+    {
+     "number": 71,
+     "width": -0.48
+    },
+    {
+     "number": 74,
+     "width": -0.43
+    },
+    {
+     "number": 81,
+     "width": -0.48
+    },
+    {
+     "number": 91,
+     "width": -0.48
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedAllLeagueShadow_NUM_Array": {
+   "numberSpacing": -0.46,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.61
+    },
+    {
+     "number": 11,
+     "width": -0.7
+    },
+    {
+     "number": 12,
+     "width": -0.61
+    },
+    {
+     "number": 13,
+     "width": -0.61
+    },
+    {
+     "number": 14,
+     "width": -0.61
+    },
+    {
+     "number": 15,
+     "width": -0.61
+    },
+    {
+     "number": 16,
+     "width": -0.61
+    },
+    {
+     "number": 17,
+     "width": -0.61
+    },
+    {
+     "number": 18,
+     "width": -0.61
+    },
+    {
+     "number": 19,
+     "width": -0.61
+    },
+    {
+     "number": 21,
+     "width": -0.55
+    },
+    {
+     "number": 24,
+     "width": -0.51
+    },
+    {
+     "number": 31,
+     "width": -0.56
+    },
+    {
+     "number": 41,
+     "width": -0.6
+    },
+    {
+     "number": 47,
+     "width": -0.5
+    },
+    {
+     "number": 51,
+     "width": -0.55
+    },
+    {
+     "number": 61,
+     "width": -0.55
+    },
+    {
+     "number": 71,
+     "width": -0.55
+    },
+    {
+     "number": 74,
+     "width": -0.57
+    },
+    {
+     "number": 81,
+     "width": -0.55
+    },
+    {
+     "number": 91,
+     "width": -0.55
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedBoulder_NUM_Array": {
+   "numberSpacing": -0.41,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.55
+    },
+    {
+     "number": 11,
+     "width": -0.61
+    },
+    {
+     "number": 12,
+     "width": -0.56
+    },
+    {
+     "number": 13,
+     "width": -0.55
+    },
+    {
+     "number": 14,
+     "width": -0.53
+    },
+    {
+     "number": 15,
+     "width": -0.57
+    },
+    {
+     "number": 16,
+     "width": -0.55
+    },
+    {
+     "number": 17,
+     "width": -0.55
+    },
+    {
+     "number": 18,
+     "width": -0.55
+    },
+    {
+     "number": 19,
+     "width": -0.55
+    },
+    {
+     "number": 21,
+     "width": -0.46
+    },
+    {
+     "number": 24,
+     "width": -0.45
+    },
+    {
+     "number": 31,
+     "width": -0.47
+    },
+    {
+     "number": 40,
+     "width": -0.36
+    },
+    {
+     "number": 41,
+     "width": -0.5
+    },
+    {
+     "number": 42,
+     "width": -0.36
+    },
+    {
+     "number": 43,
+     "width": -0.36
+    },
+    {
+     "number": 44,
+     "width": -0.33
+    },
+    {
+     "number": 45,
+     "width": -0.37
+    },
+    {
+     "number": 46,
+     "width": -0.36
+    },
+    {
+     "number": 48,
+     "width": -0.36
+    },
+    {
+     "number": 49,
+     "width": -0.36
+    },
+    {
+     "number": 51,
+     "width": -0.5
+    },
+    {
+     "number": 54,
+     "width": -0.37
+    },
+    {
+     "number": 57,
+     "width": -0.45
+    },
+    {
+     "number": 61,
+     "width": -0.47
+    },
+    {
+     "number": 71,
+     "width": -0.5
+    },
+    {
+     "number": 72,
+     "width": -0.45
+    },
+    {
+     "number": 74,
+     "width": -0.54
+    },
+    {
+     "number": 75,
+     "width": -0.46
+    },
+    {
+     "number": 81,
+     "width": -0.47
+    },
+    {
+     "number": 91,
+     "width": -0.47
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedBoulder2_NUM_Array": {
+   "numberSpacing": -0.47,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.6
+    },
+    {
+     "number": 11,
+     "width": -0.67
+    },
+    {
+     "number": 12,
+     "width": -0.6
+    },
+    {
+     "number": 13,
+     "width": -0.6
+    },
+    {
+     "number": 14,
+     "width": -0.59
+    },
+    {
+     "number": 15,
+     "width": -0.6
+    },
+    {
+     "number": 16,
+     "width": -0.6
+    },
+    {
+     "number": 17,
+     "width": -0.61
+    },
+    {
+     "number": 18,
+     "width": -0.6
+    },
+    {
+     "number": 19,
+     "width": -0.6
+    },
+    {
+     "number": 21,
+     "width": -0.53
+    },
+    {
+     "number": 31,
+     "width": -0.54
+    },
+    {
+     "number": 40,
+     "width": -0.43
+    },
+    {
+     "number": 41,
+     "width": -0.57
+    },
+    {
+     "number": 42,
+     "width": -0.43
+    },
+    {
+     "number": 43,
+     "width": -0.43
+    },
+    {
+     "number": 44,
+     "width": -0.43
+    },
+    {
+     "number": 46,
+     "width": -0.43
+    },
+    {
+     "number": 47,
+     "width": -0.5
+    },
+    {
+     "number": 48,
+     "width": -0.43
+    },
+    {
+     "number": 49,
+     "width": -0.43
+    },
+    {
+     "number": 51,
+     "width": -0.6
+    },
+    {
+     "number": 57,
+     "width": -0.52
+    },
+    {
+     "number": 61,
+     "width": -0.54
+    },
+    {
+     "number": 70,
+     "width": -0.5
+    },
+    {
+     "number": 71,
+     "width": -0.56
+    },
+    {
+     "number": 72,
+     "width": -0.51
+    },
+    {
+     "number": 74,
+     "width": -0.6
+    },
+    {
+     "number": 76,
+     "width": -0.5
+    },
+    {
+     "number": 77,
+     "width": -0.51
+    },
+    {
+     "number": 78,
+     "width": -0.5
+    },
+    {
+     "number": 79,
+     "width": -0.5
+    },
+    {
+     "number": 81,
+     "width": -0.54
+    },
+    {
+     "number": 91,
+     "width": -0.54
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "LIB_Jersey_2023_Num_Array": {
+   "numberSpacing": -0.46,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.65
+    },
+    {
+     "number": 11,
+     "width": -0.7
+    },
+    {
+     "number": 12,
+     "width": -0.65
+    },
+    {
+     "number": 13,
+     "width": -0.65
+    },
+    {
+     "number": 14,
+     "width": -0.61
+    },
+    {
+     "number": 15,
+     "width": -0.65
+    },
+    {
+     "number": 16,
+     "width": -0.65
+    },
+    {
+     "number": 17,
+     "width": -0.65
+    },
+    {
+     "number": 18,
+     "width": -0.65
+    },
+    {
+     "number": 19,
+     "width": -0.65
+    },
+    {
+     "number": 21,
+     "width": -0.52
+    },
+    {
+     "number": 31,
+     "width": -0.52
+    },
+    {
+     "number": 41,
+     "width": -0.55
+    },
+    {
+     "number": 44,
+     "width": -0.4
+    },
+    {
+     "number": 47,
+     "width": -0.55
+    },
+    {
+     "number": 51,
+     "width": -0.55
+    },
+    {
+     "number": 61,
+     "width": -0.52
+    },
+    {
+     "number": 71,
+     "width": -0.55
+    },
+    {
+     "number": 74,
+     "width": -0.56
+    },
+    {
+     "number": 81,
+     "width": -0.52
+    },
+    {
+     "number": 91,
+     "width": -0.53
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedBureau2_NUM_Array": {
+   "numberSpacing": -0.56,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.68
+    },
+    {
+     "number": 11,
+     "width": -0.75
+    },
+    {
+     "number": 12,
+     "width": -0.68
+    },
+    {
+     "number": 13,
+     "width": -0.68
+    },
+    {
+     "number": 14,
+     "width": -0.65
+    },
+    {
+     "number": 15,
+     "width": -0.68
+    },
+    {
+     "number": 16,
+     "width": -0.69
+    },
+    {
+     "number": 17,
+     "width": -0.68
+    },
+    {
+     "number": 18,
+     "width": -0.68
+    },
+    {
+     "number": 19,
+     "width": -0.68
+    },
+    {
+     "number": 21,
+     "width": -0.65
+    },
+    {
+     "number": 24,
+     "width": -0.65
+    },
+    {
+     "number": 31,
+     "width": -0.65
+    },
+    {
+     "number": 41,
+     "width": -0.66
+    },
+    {
+     "number": 44,
+     "width": -0.52
+    },
+    {
+     "number": 47,
+     "width": -0.65
+    },
+    {
+     "number": 51,
+     "width": -0.66
+    },
+    {
+     "number": 61,
+     "width": -0.65
+    },
+    {
+     "number": 71,
+     "width": -0.67
+    },
+    {
+     "number": 74,
+     "width": -0.65
+    },
+    {
+     "number": 81,
+     "width": -0.64
+    },
+    {
+     "number": 91,
+     "width": -0.65
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedFullBlock_NUM_Array": {
+   "numberSpacing": -0.46,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.55
+    },
+    {
+     "number": 11,
+     "width": -0.65
+    },
+    {
+     "number": 12,
+     "width": -0.55
+    },
+    {
+     "number": 13,
+     "width": -0.56
+    },
+    {
+     "number": 14,
+     "width": -0.6
+    },
+    {
+     "number": 15,
+     "width": -0.55
+    },
+    {
+     "number": 16,
+     "width": -0.55
+    },
+    {
+     "number": 17,
+     "width": -0.6
+    },
+    {
+     "number": 18,
+     "width": -0.56
+    },
+    {
+     "number": 19,
+     "width": -0.55
+    },
+    {
+     "number": 21,
+     "width": -0.55
+    },
+    {
+     "number": 31,
+     "width": -0.55
+    },
+    {
+     "number": 41,
+     "width": -0.53
+    },
+    {
+     "number": 44,
+     "width": -0.41
+    },
+    {
+     "number": 51,
+     "width": -0.55
+    },
+    {
+     "number": 61,
+     "width": -0.55
+    },
+    {
+     "number": 71,
+     "width": -0.55
+    },
+    {
+     "number": 74,
+     "width": -0.52
+    },
+    {
+     "number": 81,
+     "width": -0.55
+    },
+    {
+     "number": 91,
+     "width": -0.55
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedFullBlock4_NUM_Array": {
+   "numberSpacing": -0.36,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.49
+    },
+    {
+     "number": 11,
+     "width": -0.61
+    },
+    {
+     "number": 12,
+     "width": -0.49
+    },
+    {
+     "number": 13,
+     "width": -0.49
+    },
+    {
+     "number": 14,
+     "width": -0.55
+    },
+    {
+     "number": 15,
+     "width": -0.49
+    },
+    {
+     "number": 16,
+     "width": -0.49
+    },
+    {
+     "number": 17,
+     "width": -0.49
+    },
+    {
+     "number": 18,
+     "width": -0.49
+    },
+    {
+     "number": 19,
+     "width": -0.49
+    },
+    {
+     "number": 21,
+     "width": -0.49
+    },
+    {
+     "number": 31,
+     "width": -0.49
+    },
+    {
+     "number": 41,
+     "width": -0.49
+    },
+    {
+     "number": 51,
+     "width": -0.49
+    },
+    {
+     "number": 61,
+     "width": -0.49
+    },
+    {
+     "number": 71,
+     "width": -0.49
+    },
+    {
+     "number": 74,
+     "width": -0.48
+    },
+    {
+     "number": 81,
+     "width": -0.49
+    },
+    {
+     "number": 91,
+     "width": -0.49
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Standard_Jersey_2023_MSU_Stroked_NUM_Array": {
+   "numberSpacing": -0.35,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.46
+    },
+    {
+     "number": 11,
+     "width": -0.56
+    },
+    {
+     "number": 12,
+     "width": -0.45
+    },
+    {
+     "number": 13,
+     "width": -0.45
+    },
+    {
+     "number": 14,
+     "width": -0.42
+    },
+    {
+     "number": 15,
+     "width": -0.47
+    },
+    {
+     "number": 16,
+     "width": -0.45
+    },
+    {
+     "number": 17,
+     "width": -0.45
+    },
+    {
+     "number": 18,
+     "width": -0.46
+    },
+    {
+     "number": 19,
+     "width": -0.45
+    },
+    {
+     "number": 21,
+     "width": -0.45
+    },
+    {
+     "number": 24,
+     "width": -0.31
+    },
+    {
+     "number": 31,
+     "width": -0.45
+    },
+    {
+     "number": 41,
+     "width": -0.49
+    },
+    {
+     "number": 42,
+     "width": -0.31
+    },
+    {
+     "number": 43,
+     "width": -0.31
+    },
+    {
+     "number": 44,
+     "width": -0.28
+    },
+    {
+     "number": 46,
+     "width": -0.31
+    },
+    {
+     "number": 49,
+     "width": -0.31
+    },
+    {
+     "number": 51,
+     "width": -0.47
+    },
+    {
+     "number": 54,
+     "width": -0.3
+    },
+    {
+     "number": 61,
+     "width": -0.45
+    },
+    {
+     "number": 71,
+     "width": -0.45
+    },
+    {
+     "number": 74,
+     "width": -0.48
+    },
+    {
+     "number": 81,
+     "width": -0.45
+    },
+    {
+     "number": 91,
+     "width": -0.45
+    },
+    {
+     "number": 94,
+     "width": -0.31
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedMichiganState2_NUM_Array": {
+   "numberSpacing": -0.38,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.56
+    },
+    {
+     "number": 11,
+     "width": -0.6
+    },
+    {
+     "number": 12,
+     "width": -0.56
+    },
+    {
+     "number": 13,
+     "width": -0.56
+    },
+    {
+     "number": 14,
+     "width": -0.55
+    },
+    {
+     "number": 15,
+     "width": -0.55
+    },
+    {
+     "number": 16,
+     "width": -0.55
+    },
+    {
+     "number": 17,
+     "width": -0.55
+    },
+    {
+     "number": 18,
+     "width": -0.55
+    },
+    {
+     "number": 19,
+     "width": -0.55
+    },
+    {
+     "number": 21,
+     "width": -0.42
+    },
+    {
+     "number": 24,
+     "width": -0.43
+    },
+    {
+     "number": 31,
+     "width": -0.43
+    },
+    {
+     "number": 41,
+     "width": -0.49
+    },
+    {
+     "number": 47,
+     "width": -0.44
+    },
+    {
+     "number": 51,
+     "width": -0.43
+    },
+    {
+     "number": 61,
+     "width": -0.43
+    },
+    {
+     "number": 71,
+     "width": -0.43
+    },
+    {
+     "number": 74,
+     "width": -0.55
+    },
+    {
+     "number": 81,
+     "width": -0.43
+    },
+    {
+     "number": 91,
+     "width": -0.43
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedVapor_Strike_NUM_Array": {
+   "numberSpacing": -0.53,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.64
+    },
+    {
+     "number": 11,
+     "width": -0.73
+    },
+    {
+     "number": 12,
+     "width": -0.64
+    },
+    {
+     "number": 13,
+     "width": -0.64
+    },
+    {
+     "number": 14,
+     "width": -0.64
+    },
+    {
+     "number": 15,
+     "width": -0.64
+    },
+    {
+     "number": 16,
+     "width": -0.64
+    },
+    {
+     "number": 17,
+     "width": -0.64
+    },
+    {
+     "number": 18,
+     "width": -0.64
+    },
+    {
+     "number": 19,
+     "width": -0.64
+    },
+    {
+     "number": 21,
+     "width": -0.62
+    },
+    {
+     "number": 31,
+     "width": -0.62
+    },
+    {
+     "number": 41,
+     "width": -0.62
+    },
+    {
+     "number": 51,
+     "width": -0.62
+    },
+    {
+     "number": 61,
+     "width": -0.62
+    },
+    {
+     "number": 71,
+     "width": -0.62
+    },
+    {
+     "number": 81,
+     "width": -0.62
+    },
+    {
+     "number": 91,
+     "width": -0.62
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedWideAllLeague_NUM_Array": {
+   "numberSpacing": -0.4,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.54
+    },
+    {
+     "number": 11,
+     "width": -0.68
+    },
+    {
+     "number": 12,
+     "width": -0.52
+    },
+    {
+     "number": 13,
+     "width": -0.54
+    },
+    {
+     "number": 14,
+     "width": -0.53
+    },
+    {
+     "number": 15,
+     "width": -0.54
+    },
+    {
+     "number": 16,
+     "width": -0.54
+    },
+    {
+     "number": 17,
+     "width": -0.57
+    },
+    {
+     "number": 18,
+     "width": -0.54
+    },
+    {
+     "number": 19,
+     "width": -0.54
+    },
+    {
+     "number": 21,
+     "width": -0.55
+    },
+    {
+     "number": 24,
+     "width": -0.44
+    },
+    {
+     "number": 27,
+     "width": -0.45
+    },
+    {
+     "number": 31,
+     "width": -0.52
+    },
+    {
+     "number": 32,
+     "width": -0.36
+    },
+    {
+     "number": 41,
+     "width": -0.59
+    },
+    {
+     "number": 44,
+     "width": -0.36
+    },
+    {
+     "number": 47,
+     "width": -0.48
+    },
+    {
+     "number": 51,
+     "width": -0.55
+    },
+    {
+     "number": 57,
+     "width": -0.44
+    },
+    {
+     "number": 61,
+     "width": -0.54
+    },
+    {
+     "number": 67,
+     "width": -0.44
+    },
+    {
+     "number": 70,
+     "width": -0.44
+    },
+    {
+     "number": 71,
+     "width": -0.57
+    },
+    {
+     "number": 74,
+     "width": -0.53
+    },
+    {
+     "number": 76,
+     "width": -0.44
+    },
+    {
+     "number": 77,
+     "width": -0.46
+    },
+    {
+     "number": 81,
+     "width": -0.54
+    },
+    {
+     "number": 87,
+     "width": -0.44
+    },
+    {
+     "number": 91,
+     "width": -0.54
+    },
+    {
+     "number": 97,
+     "width": -0.44
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  },
+  "Nike_Jersey_2025_StrokedWideFullBlock_NUM_Array": {
+   "numberSpacing": -0.41,
+   "playerNumberAdjust": [
+    {
+     "number": 10,
+     "width": -0.54
+    },
+    {
+     "number": 11,
+     "width": -0.66
+    },
+    {
+     "number": 12,
+     "width": -0.54
+    },
+    {
+     "number": 13,
+     "width": -0.54
+    },
+    {
+     "number": 14,
+     "width": -0.59
+    },
+    {
+     "number": 15,
+     "width": -0.54
+    },
+    {
+     "number": 16,
+     "width": -0.54
+    },
+    {
+     "number": 17,
+     "width": -0.59
+    },
+    {
+     "number": 18,
+     "width": -0.54
+    },
+    {
+     "number": 19,
+     "width": -0.54
+    },
+    {
+     "number": 21,
+     "width": -0.54
+    },
+    {
+     "number": 31,
+     "width": -0.54
+    },
+    {
+     "number": 41,
+     "width": -0.54
+    },
+    {
+     "number": 47,
+     "width": -0.46
+    },
+    {
+     "number": 51,
+     "width": -0.54
+    },
+    {
+     "number": 61,
+     "width": -0.54
+    },
+    {
+     "number": 71,
+     "width": -0.54
+    },
+    {
+     "number": 74,
+     "width": -0.5
+    },
+    {
+     "number": 81,
+     "width": -0.54
+    },
+    {
+     "number": 91,
+     "width": -0.54
+    }
+   ],
+   "source": "Estimated with tools/tune-number-spacing.js from the texture; replace with the jersey partItem values when available."
+  }
+ },
+ "tintChannels": {
+  "content/characters/player/parts/uniforms/jerseys/numbers/ore_jersey_2026_origin_of_speed_num_array": {
+   "channels": [
+    "colorR",
+    "colorG",
+    "colorB"
+   ],
+   "sampleSize": 1,
+   "distinct": true
+  },
+  "content/characters/player/parts/uniforms/jerseys/numbers/lou_jersey_2021_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "content/characters/player/parts/uniforms/jerseys/numbers/rice_jersey_2021_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "content/characters/player/parts/uniforms/jerseys/numbers/txst_jersey_2021_num_array": {
+   "channels": [
+    "colorR"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "content/characters/player/parts/uniforms/jerseys/numbers/jvst_jersey_2023_num_array": {
+   "channels": [
+    "colorR"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "content/characters/player/parts/uniforms/jerseys/numbers/fiu_jersey_2021_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "content/characters/player/parts/uniforms/jerseys/numbers/utsa_jersey_2021_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "content/characters/player/parts/uniforms/jerseys/numbers/arst_jersey_2023_02_num_array": {
+   "channels": [
+    "colorR"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "contentshared/characters/player/parts/uniforms/jerseys/numbers/standard_jersey_2023_msu_num_array": {
+   "channels": [
+    "colorR"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "contentshared/characters/player/parts/uniforms/jerseys/numbers/nike_jersey_2025_strokedallleague_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "contentshared/characters/player/parts/uniforms/jerseys/numbers/nike_jersey_2025_strokedboulder_num_array": {
+   "channels": [
+    "colorR",
+    "colorG",
+    "colorB"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "contentshared/characters/player/parts/uniforms/jerseys/numbers/nike_jersey_2025_strokedboulder2_num_array": {
+   "channels": [
+    "colorR",
+    "colorG",
+    "colorB"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "content/characters/player/parts/uniforms/jerseys/numbers/lib_jersey_2023_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "contentshared/characters/player/parts/uniforms/jerseys/numbers/nike_jersey_2025_strokedbureau2_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "contentshared/characters/player/parts/uniforms/jerseys/numbers/nike_jersey_2025_strokedfullblock4_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "contentshared/characters/player/parts/uniforms/jerseys/numbers/nike_jersey_2025_strokedmichiganstate2_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  },
+  "contentshared/characters/player/parts/uniforms/jerseys/numbers/nike_jersey_2025_strokedwideallleague_num_array": {
+   "channels": [
+    "colorR",
+    "colorG"
+   ],
+   "sampleSize": 0,
+   "distinct": true,
+   "source": "texture"
+  }
+ }
 }
