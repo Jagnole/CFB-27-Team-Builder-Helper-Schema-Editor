@@ -1,0 +1,14 @@
+/* App extras for the Design Studio (see studio-bridge.js). The app sends its
+   theme as --tb-* variables; the studio keeps its own layout. */
+:root {
+  --tb-bg: #0a0b10; --tb-card: #161923; --tb-line: #2a2f3d; --tb-text: #f3f4f7;
+  --tb-muted: #9ba1b0; --tb-accent: #e11d48; --tb-on-accent: #ffffff;
+  --accent: var(--tb-accent); --wzrd-accent: var(--tb-accent);
+}
+html, body { background: var(--tb-bg) !important; }
+body { padding-top: 16px !important; }
+/* The app shows the title and credit above the studio. */
+body > h1, body > .subtitle { display: none !important; }
+
+.tbb-fonts { display: flex; gap: 10px; align-items: center; margin-top: 6px; font-size: 11.5px; color: var(--tb-muted); }
+.tbb-link { background: none !important; border: 0 !important; padding: 0 !important; width: auto !important; margin: 0 !important; color: var(--tb-accent) !important; text-decoration: underline; cursor: pointer; font-size: 11.5px !important; }

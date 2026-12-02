@@ -404,6 +404,36 @@
     }, []);
   }
 
+  // ---------- console path: what the Team Builder website will save ----------
+  // The website only saves the number fonts in data.consoleFonts and the brand
+  // logos the team already had (helmet shells are fine). Returns one line per
+  // change it would refuse, comparing against the team as it was loaded.
+  function consoleProblems(original, payload, data) {
+    const allowed = new Set((data.consoleFonts || []).map((f) => f.path.toLowerCase()));
+    const logos = (part) => findVendorDecalOverlays(part)
+      .map((i) => getDeep(part, ['layerCompTexture', 'overlays', i, 'textures', 'color', 'textureId'])).join('|');
+    const before = deriveVariants(original);
+    const problems = [];
+    deriveVariants(payload).forEach((v) => {
+      const ov = before.find((x) => x.suffix === v.suffix) || v;
+      const jersey = getPart(payload, v, 'jersey');
+      const oj = getPart(original, ov, 'jersey');
+      if (jersey) {
+        const now = currentNumberFontPath(jersey);
+        const was = oj ? currentNumberFontPath(oj) : '';
+        if (now && now.toLowerCase() !== was.toLowerCase() && !allowed.has(now.toLowerCase())) {
+          problems.push(`${v.label} jersey: the number font ${now.split('/').pop()} isn't one the website saves.`);
+        }
+      }
+      ['jersey', 'pants', 'socks'].forEach((kind) => {
+        const part = getPart(payload, v, kind);
+        const op = getPart(original, ov, kind);
+        if (part && op && logos(part) !== logos(op)) problems.push(`${v.label} ${kind}: the brand logo was changed. The website won't save a different brand logo.`);
+      });
+    });
+    return problems;
+  }
+
   function currentDecal(payload, variant, data) {
     for (const kind of ['jersey', 'pants', 'socks']) {
       const part = getPart(payload, variant, kind);
@@ -693,7 +723,7 @@
     numberColorChannels, getNumberColor, setNumberColor,
     getNumberSpacing, setNumberSpacing, getNumberSizePercent, setNumberSizePercent,
     applyHelmetShell, findShell, getFacemaskColor, setFacemaskColor,
-    findVendorDecalOverlays, currentDecal, applyVendorDecal, getDecalColors, setDecalColor, clearDecalColor,
+    consoleProblems, findVendorDecalOverlays, currentDecal, applyVendorDecal, getDecalColors, setDecalColor, clearDecalColor,
     listCustomLayers, checkCustomLayers,
     listPartColors, setColorAt, replaceColorEverywhere,
     changeReport,

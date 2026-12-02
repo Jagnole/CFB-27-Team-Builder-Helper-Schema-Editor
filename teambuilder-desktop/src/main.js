@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, dialog, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, session, shell, protocol, net } = require('electron');
+const { pathToFileURL } = require('url');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -10,6 +11,7 @@ const TbPackage = require('./tbpackage.js');
 const Inject = require('./inject.js');
 
 const PREVIEW_DIR = path.join(__dirname, 'assets', 'number-previews');
+const STUDIO_DIR = path.join(__dirname, 'studio');
 const DECAL_PREVIEW_DIR = path.join(__dirname, 'assets', 'decal-previews');
 const TEAM_BUILDER_URL = 'https://www.ea.com/games/ea-sports-college-football/team-builder';
 const EA_PARTITION = 'persist:ea-teambuilder';
@@ -324,7 +326,10 @@ function registerIpc() {
   ipcMain.handle('tb:data', () => {
     const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tb-data.json'), 'utf8'));
     const extra = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'extra-fonts.json'), 'utf8'));
-    return JSON.stringify(mergeExtraFonts(data, extra));
+    const merged = mergeExtraFonts(data, extra);
+    // Number fonts the Team Builder website saves (console path), see tools/import-console-fonts.py.
+    merged.consoleFonts = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'console-fonts.json'), 'utf8')).fonts;
+    return JSON.stringify(merged);
   });
 
   ipcMain.handle('tb:number-preview-index', () =>
@@ -438,7 +443,39 @@ function registerIpc() {
   ipcMain.on('tb:set-dirty', (_e, value) => { dirty = !!value; });
 }
 
+// RBNBNKS' Design Studio runs in a frame on its own origin (tbstudio://app/),
+// so it keeps its own saved work and fonts and can't reach the app's bridge.
+protocol.registerSchemesAsPrivileged([{ scheme: 'tbstudio', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+const STUDIO_TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const STUDIO_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob:; frame-ancestors 'self' file:";
+
+function serveStudio() {
+  protocol.handle('tbstudio', async (req) => {
+    const url = new URL(req.url);
+    const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'studio.html';
+    const file = path.resolve(STUDIO_DIR, rel);
+    if (url.host !== 'app' || !file.startsWith(STUDIO_DIR + path.sep) || !STUDIO_TYPES[path.extname(file)]) {
+      return new Response('Not found', { status: 404 });
+    }
+    const res = await net.fetch(pathToFileURL(file).toString());
+    if (!res.ok) return new Response('Not found', { status: 404 });
+    return new Response(res.body, { headers: { 'content-type': STUDIO_TYPES[path.extname(file)], 'content-security-policy': STUDIO_CSP } });
+  });
+  // PNGs from the studio: the usual Save dialog, starting in a Design Studio folder.
+  session.defaultSession.on('will-download', (_e, item, wc) => {
+    if (!wc || !wc.getURL().startsWith('file:')) return;
+    const dir = path.join(app.getPath('documents'), 'CFB TeamBuilder Studio', 'Design Studio');
+    try { fs.mkdirSync(dir, { recursive: true }); } catch { /* the dialog still opens */ }
+    const name = item.getFilename();
+    const png = /\.png$/i.test(name);
+    item.setSaveDialogOptions(png
+      ? { title: 'Save PNG', defaultPath: path.join(dir, safeName(name.replace(/\.png$/i, '')) + '.png'), filters: [{ name: 'PNG image', extensions: ['png'] }] }
+      : { title: 'Save', defaultPath: path.join(dir, name) });
+  });
+}
+
 app.whenReady().then(() => {
+  serveStudio();
   registerIpc();
   installCapture();
   createMainWindow();

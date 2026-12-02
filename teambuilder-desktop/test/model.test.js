@@ -248,3 +248,27 @@ test('extra fonts join the catalog with their spacing and color slots', () => {
   assert.deepEqual(M.numberColorChannels(jersey, data), { channels: ['colorR', 'colorG', 'colorB'], confirmed: true });
   assert.equal(M.findFontByPath(data, M.currentNumberFontPath(jersey)).label, 'Oregon (2026 Origin of Speed)');
 });
+
+test('console path: only listed fonts and the team\'s own brand logos pass', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const consoleFonts = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data/console-fonts.json'), 'utf8')).fonts;
+  const d = { ...data, consoleFonts };
+  const original = M.parseTeamJson(fs.readFileSync(path.join(__dirname, 'fixtures/sample-team.json'), 'utf8'));
+  const p = M.clone(original);
+  const v = M.deriveVariants(p)[0];
+  assert.deepEqual(M.consoleProblems(original, p, d), []);
+  M.applyHelmetShell(M.getPart(p, v, 'helmet'), data.catalog.helmetMaterials.shell[3], data);
+  assert.deepEqual(M.consoleProblems(original, p, d), [], 'helmet shells are fine');
+
+  const listed = consoleFonts.find((f) => /StrokedBoulder2/.test(f.path));
+  assert.equal(M.applyNumberFont(M.getPart(p, v, 'jersey'), listed, d).ok, true);
+  assert.deepEqual(M.consoleProblems(original, p, d), [], 'a listed font is fine');
+
+  const unlisted = M.listNumberFonts(data).find((f) => !consoleFonts.some((c) => c.path.toLowerCase() === f.path.toLowerCase()));
+  M.applyNumberFont(M.getPart(p, v, 'jersey'), unlisted, d);
+  M.applyVendorDecal(p, v, data.catalog.decals.find((x) => x.brand === 'Jumpman'), data);
+  const problems = M.consoleProblems(original, p, d);
+  assert.ok(problems.some((x) => /number font/.test(x)));
+  assert.ok(problems.some((x) => /brand logo/.test(x)));
+});

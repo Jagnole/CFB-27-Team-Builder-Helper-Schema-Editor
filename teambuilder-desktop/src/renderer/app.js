@@ -113,6 +113,7 @@
   function refreshChrome() {
     const p = state.payload;
     $('teamBadge').hidden = !p;
+    if (studioFrame) sendStudio();
     if (!p) { renderInjectBar(); return; }
     $('teamBadgeName').textContent = M.teamTitle(p);
     $('teamBadgeSource').textContent = state.source.kind === 'capture'
@@ -158,11 +159,22 @@
     });
   }
 
+  // On the console path, Team and Raw JSON are left out: the website only
+  // saves the number font and helmet shell from here.
+  function applyModeChrome() {
+    ['team', 'raw'].forEach((v) => { document.querySelector(`.sidenav button[data-view="${v}"]`).hidden = consoleMode(); });
+  }
+
   function show(view) {
+    if (consoleMode() && (view === 'team' || view === 'raw')) view = 'uniforms';
     state.view = view;
     document.querySelectorAll('.sidenav button[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
     if (content.contains(document.activeElement)) document.activeElement.blur();
     content.replaceChildren();
+    const studio = view === 'studio';
+    content.hidden = studio;
+    $('studioHost').hidden = !studio;
+    if (studio) { openStudio(); return; }
     const views = { home: renderHome, team: renderTeam, uniforms: renderUniforms, changes: renderChanges, raw: renderRaw };
     content.appendChild((views[view] || renderHome)());
   }
@@ -318,6 +330,7 @@
   function setGoal(id) {
     state.goal = id;
     try { if (id) localStorage.setItem('tb-goal', id); else localStorage.removeItem('tb-goal'); } catch { /* remembered for this run only */ }
+    applyModeChrome();
     refreshChrome();
     rerender();
   }
@@ -338,6 +351,10 @@
       text: loaded ? `Editing ${M.teamTitle(state.payload)}: ${edits} change${edits === 1 ? '' : 's'} so far.` : 'Name, colors, number fonts, helmet finishes and brand logos.',
       done: loaded && edits > 0, buttons: editButtons,
     };
+    if (goal === 'website') {
+      editStep.text = loaded ? `${editStep.text} Here you change the number font and helmet shell; everything else is done on the website.` : 'The number font (from the fonts the website saves) and the helmet shell. Everything else is done on the website.';
+      editStep.buttons = loaded ? [editButtons[1]] : [];
+    }
     const grab = {
       title: 'Open your team on the Team Builder website',
       text: 'Team Builder opens in its own window. Sign in once with your EA account, open your team and click Edit. The app grabs the team automatically.',
@@ -539,6 +556,15 @@
 
     const jersey = M.getPart(p, v, 'jersey');
     const helmet = M.getPart(p, v, 'helmet');
+
+    if (consoleMode()) {
+      return h('div', null,
+        viewHead('Uniforms', 'Console-safe: only what the Team Builder website saves.'),
+        tabs,
+        note('On the website path you can change the number font (from the fonts the website saves) and the helmet shell. Brand logos and other fonts are hidden because the website won\'t save them. Change colors and names on the website itself. To edit everything, pick the Frosty / MMC path on the Start page.'),
+        jersey && jersey.numberComp ? consoleFontCard(jersey, M.getPart(state.original, origVariant, 'jersey'), v) : null,
+        helmet ? helmetCard(helmet, M.getPart(state.original, origVariant, 'helmet'), { shellOnly: true }) : null);
+    }
 
     return h('div', null,
       viewHead('Uniforms', 'Pick a uniform, then change its numbers, helmet, brand logo and colors.'),
@@ -820,7 +846,7 @@
           h('div', { class: 'small muted', text: 'Preview settings are not saved to the team file.' }))));
   }
 
-  function helmetCard(helmet, origHelmet) {
+  function helmetCard(helmet, origHelmet, opts = {}) {
     const d = state.data;
     const shells = pickerOptions(d.catalog.helmetMaterials.shell, (s) => s.label || s.displayName, (s) => s.displayName);
     const currentShell = M.findShell(d, helmet.shellMaterial);
@@ -833,11 +859,55 @@
         toast(res.accessoryMatched ? 'Shell set, and the matching accessory finish too.' : 'Shell set. No matching accessory finish on file, so that was left as it was.', res.accessoryMatched ? 'ok' : 'warn');
         rerender();
       });
-    const facemask = M.getFacemaskColor(helmet);
-    return card('Helmet', 'Shell finish (matte, chrome, glossy…) and facemask color.',
+    const facemask = !opts.shellOnly && M.getFacemaskColor(helmet);
+    return card('Helmet', opts.shellOnly ? 'Shell finish (matte, chrome, glossy…). The website saves any shell.' : 'Shell finish (matte, chrome, glossy…) and facemask color.',
       h('div', { class: 'section-label', text: 'Shell finish' }), picker,
       facemask ? [h('div', { class: 'section-label', text: 'Facemask' }),
         colorRow('Facemask color', null, facemask, M.getFacemaskColor(origHelmet), (hex) => M.setFacemaskColor(helmet, hex))] : null);
+  }
+
+  // ---------- console path: number fonts the website saves ----------
+  const consoleMode = () => state.goal === 'website';
+
+  function consoleFontCard(jersey, origJersey, v) {
+    const fonts = state.data.consoleFonts || [];
+    const now = String(M.currentNumberFontPath(jersey));
+    const was = origJersey ? String(M.currentNumberFontPath(origJersey)) : '';
+    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+    const current = fonts.find((f) => same(f.path, now));
+    const own = !current && same(now, was);
+    const search = h('input', { class: 'input', type: 'search', placeholder: `Search ${fonts.length} fonts…`, value: state.fontQuery });
+    const grid = h('div', { class: 'console-font-grid' });
+    const fill = () => {
+      const q = search.value.trim().toLowerCase();
+      state.fontQuery = search.value;
+      grid.replaceChildren(...fonts.filter((f) => !q || `${f.label} ${f.displayName}`.toLowerCase().includes(q)).map((f) => h('button', {
+        class: 'console-font' + (f === current ? ' active' : ''), title: f.displayName,
+        onclick: () => {
+          const res = M.applyNumberFont(jersey, f, state.data);
+          if (!res.ok) { toast(res.message, 'err'); return; }
+          edited(`${v.label} number font → ${f.label}`);
+          rerender();
+        },
+      },
+      h('img', { src: `../assets/console-previews/${f.preview}`, alt: '', loading: 'lazy' }),
+      h('span', { class: 'console-font-name', text: f.label }))));
+    };
+    search.addEventListener('input', fill);
+    fill();
+    const label = current ? current.label : now.split('/').pop() || '(none)';
+    return card('Jersey number font', `${fonts.length} fonts the Team Builder website saves. Previews are in-game renders.`,
+      h('div', { class: 'small muted', style: 'margin-bottom:8px' }, 'Current: ', h('b', { text: label }),
+        own ? ' (the team\'s own font from the website, which it keeps)' : null,
+        !current && !own ? h('span', { class: 'err-text', text: '  · the website won\'t save this one' }) : null,
+        !same(now, was) && origJersey ? h('button', {
+          class: 'link-btn', text: 'Put back the original',
+          onclick: () => {
+            const orig = { displayName: was.split('/').pop(), path: was, label: was.split('/').pop() };
+            if (M.applyNumberFont(jersey, M.findFontByPath(state.data, was) || orig, state.data).ok) { edited(`${v.label} number font put back`); rerender(); }
+          },
+        }) : null),
+      search, grid);
   }
 
   // ---------- brand logo (vendor decal) ----------
@@ -1259,6 +1329,16 @@
   async function sendToWebsite() {
     if (!state.payload || !api) return;
     if (state.source.kind === 'tbsave') { toast('A TEAMBUILDER save can\'t be sent to the website. Open the team from Team Builder or a .json instead.', 'err'); return; }
+    const refused = M.consoleProblems(state.original, state.payload, state.data);
+    if (refused.length) {
+      const m = modal('The website won\'t save these changes',
+        h('p', { class: 'hint', text: 'Team Builder refuses to save a team with a brand logo it didn\'t have or a number font that isn\'t on its list. Put these back first (the Changes view lists everything you changed), or use the Frosty / MMC path for them.' }),
+        h('ul', { class: 'problem-list' }, refused.map((x) => h('li', { text: x }))),
+        h('div', { class: 'row modal-actions' },
+          h('button', { class: 'btn', text: 'Close', onclick: () => m.close() }),
+          h('button', { class: 'btn primary', text: 'Show my changes', onclick: () => { m.close(); show('changes'); } })));
+      return;
+    }
     const problems = M.checkCustomLayers(state.original, state.payload);
     if (problems.length && !confirm(`Your uploaded images don't all match the team as it was loaded:\n\n• ${problems.slice(0, 8).join('\n• ')}${problems.length > 8 ? `\n…and ${problems.length - 8} more` : ''}\n\nThese layers may show up blank or wrong on the website. Send anyway?`)) return;
     state.captures = await api.listCaptures();
@@ -1344,6 +1424,74 @@
     ].filter(Boolean));
   }
 
+  // ---------- Design Studio (RBNBNKS' TB WZRD, served from tbstudio://app/) ----------
+  const STUDIO_URL = 'tbstudio://app/studio.html';
+  const STUDIO_ORIGIN = 'tbstudio://app';
+  // Pure red / green / blue are the channels Team Builder recolors with a
+  // layer's main, second and third colors.
+  const STUDIO_TINTS = [
+    { hex: '#FF0000', label: 'Red', note: 'main color on the website' },
+    { hex: '#00FF00', label: 'Green', note: 'second color on the website' },
+    { hex: '#0000FF', label: 'Blue', note: 'third color on the website' },
+    { hex: '#FFFFFF', label: 'White', note: 'stays white' },
+    { hex: '#000000', label: 'Black', note: 'stays black' },
+  ];
+  let studioFrame = null;
+  const studioBar = { target: null, team: null };
+
+  const studioPost = (msg) => { if (studioFrame && studioFrame.contentWindow) studioFrame.contentWindow.postMessage(msg, STUDIO_ORIGIN); };
+  const studioChip = (hex, label, title) => h('button', {
+    class: 'studio-chip', title, 'aria-label': title, style: `--c:${hex}`,
+    onclick: () => studioPost({ type: 'tb-studio:apply', hex }),
+  }, h('span', { class: 'studio-dot' }), label);
+
+  function openStudio() {
+    const host = $('studioHost');
+    if (!studioFrame) {
+      studioFrame = h('iframe', { class: 'studio-frame', src: STUDIO_URL, title: 'Design Studio' });
+      studioBar.target = h('b', { text: 'Fill' });
+      studioBar.team = h('div', { class: 'studio-chips' });
+      host.replaceChildren(
+        h('div', { class: 'studio-head' },
+          h('div', { class: 'studio-title' },
+            h('h1', { text: 'Design Studio' }),
+            h('p', { text: 'Make wordmarks and artwork for Team Builder, then download them as PNG to upload on the website.' })),
+          h('span', { class: 'studio-credit', text: 'Studio by RBNBNKS (TB WZRD V1)' })),
+        h('div', { class: 'studio-bar' },
+          h('div', { class: 'studio-chips' },
+            h('span', { class: 'studio-bar-label', text: 'Website tint' }),
+            STUDIO_TINTS.map((t) => studioChip(t.hex, t.label, `${t.label}: ${t.note}`))),
+          studioBar.team,
+          h('span', { class: 'studio-target' }, 'Click a color to use it for ', studioBar.target),
+          h('span', { class: 'studio-help', title: 'Draw art for Team Builder in pure red, green and blue: the website recolors those areas with the layer\'s main, second and third colors. Use team colors when you want the PNG in its final colors.', text: 'How tint colors work' })),
+        studioFrame);
+    }
+    sendStudio();
+  }
+
+  function studioTeam() {
+    if (!state.payload) return null;
+    const colors = M.TEAM_COLOR_SLOTS.map((sl) => ({ label: sl.label, hex: M.getTeamColor(state.payload, sl.key) })).filter((c) => c.hex);
+    return { name: M.teamTitle(state.payload), colors };
+  }
+
+  function sendStudio() {
+    if (!studioFrame) return;
+    const t = studioTeam();
+    studioBar.team.replaceChildren(...(t && t.colors.length
+      ? [h('span', { class: 'studio-bar-label', text: t.name }), ...t.colors.map((c) => studioChip(c.hex, c.label, `${c.label} ${c.hex}`))]
+      : [h('span', { class: 'studio-bar-label muted', text: 'Open a team to get its colors here' })]));
+    const css = getComputedStyle(document.documentElement);
+    const v = (n) => css.getPropertyValue(n).trim();
+    studioPost({ type: 'tb-studio:theme', vars: { '--tb-bg': v('--bg'), '--tb-card': v('--card'), '--tb-line': v('--line'), '--tb-text': v('--text'), '--tb-muted': v('--muted'), '--tb-accent': v('--accent'), '--tb-on-accent': v('--on-accent') } });
+  }
+
+  window.addEventListener('message', (e) => {
+    if (!studioFrame || e.source !== studioFrame.contentWindow || !e.data) return;
+    if (e.data.type === 'tb-studio:ready') sendStudio();
+    if (e.data.type === 'tb-studio:target' && typeof e.data.name === 'string') studioBar.target.textContent = e.data.name.slice(0, 40);
+  });
+
   // ---------- color theme ----------
   const THEMES = [
     { id: 'crimson', name: 'Crimson', swatch: '#e11d48' },
@@ -1357,6 +1505,7 @@
     const current = document.documentElement.getAttribute('data-theme') || 'crimson';
     const setTheme = (id) => {
       document.documentElement.setAttribute('data-theme', id);
+      if (typeof sendStudio === 'function') setTimeout(sendStudio, 0);
       try { localStorage.setItem('tb-theme', id); } catch { /* not saved; still applied */ }
       renderThemePicker();
     };
@@ -1414,6 +1563,7 @@
     });
     api.onCaptureError((err) => toast(`Couldn't grab the team: ${err.message}`, 'err'));
     api.onInjectStatus(updateInject);
+    applyModeChrome();
     state.inject = await api.injectStatus();
     show('home');
   }
