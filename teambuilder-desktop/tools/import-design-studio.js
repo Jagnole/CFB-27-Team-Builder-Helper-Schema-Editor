@@ -2,14 +2,15 @@
 // unpacked extension folder) into src/studio/, where the app shows it as its
 // own view.
 //
-//   node tools/import-design-studio.js <rbnbnks-tb-wzrd folder> [--keep-imported-fonts]
+//   node tools/import-design-studio.js <rbnbnks-tb-wzrd folder> [--open-fonts-only]
 //
 // What changes on the way in:
-//  - The "Imported Font Library" (81 faces) is left out unless
-//    --keep-imported-fonts is given: many are demo / personal-use-only fonts or
-//    team marks that can't be bundled in an app people download. Users add the
-//    fonts they own with the studio's own "Upload custom font", and the app
-//    keeps them (see studio-bridge.js). The 24 open-licensed faces stay.
+//  - All 105 fonts are kept, as RBNBNKS ships them. Many of the 81 in the
+//    "Imported Font Library" are demo / personal-use fonts or team marks, so
+//    the studio's "bundled under the SIL Open Font License" note is reworded.
+//    --open-fonts-only leaves those 81 out and keeps the 24 open-licensed
+//    faces; people can still add fonts they own with "Upload custom font",
+//    which the app keeps between sessions (see studio-bridge.js).
 //  - The extension's top nav (links to its other pages) is removed.
 //  - studio-bridge.css / studio-bridge.js are loaded after the studio's own
 //    files; they theme it to the app and add the app's extras. The studio's own
@@ -18,10 +19,10 @@ const fs = require('fs');
 const path = require('path');
 
 const args = process.argv.slice(2);
-const keepFonts = args.includes('--keep-imported-fonts');
+const keepFonts = !args.includes('--open-fonts-only');
 const src = args.find((a) => !a.startsWith('--'));
 if (!src || !fs.existsSync(path.join(src, 'studio.html'))) {
-  console.error('usage: node tools/import-design-studio.js <rbnbnks-tb-wzrd folder> [--keep-imported-fonts]');
+  console.error('usage: node tools/import-design-studio.js <rbnbnks-tb-wzrd folder> [--open-fonts-only]');
   process.exit(1);
 }
 const out = path.join(__dirname, '..', 'src', 'studio');
@@ -40,6 +41,10 @@ if (!keepFonts) {
   js = js.replace(/,?\s*'USR_\d+'/g, '');
   must(!/USR_\d+/.test(js), 'imported fonts still referenced in studio.js');
   console.log(`imported font library left out (${((before - html.length) / 1e6).toFixed(1)} MB)`);
+} else {
+  const note = /Fonts bundled under the SIL Open Font License[^<]*/;
+  must(note.test(html), 'font license note');
+  html = html.replace(note, 'The stock fonts are open-licensed. The imported library includes demo and personal-use fonts: check a font\'s own license before using it for anything you sell.');
 }
 
 // Counts the studio states in text ("105 fonts") follow what's really bundled.

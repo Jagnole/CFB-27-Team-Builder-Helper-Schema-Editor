@@ -2,190 +2,252 @@
  "source": "JAGTOOL gallery (fonts the Team Builder website saves)",
  "fonts": [
   {
-   "displayName": "UAB_jersey_2021_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/UAB_jersey_2021_NUM_Array",
+   "displayName": "UAB_Jersey_2021_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/UAB_Jersey_2021_NUM_Array",
    "label": "UAB (2021)",
-   "preview": "01.jpg"
+   "preview": "01.jpg",
+   "verified": "path",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/UAB_jersey_2021_NUM_Array"
   },
   {
-   "displayName": "ODU_jersey_2021_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/ODU_jersey_2021_NUM_Array",
+   "displayName": "ODU_Jersey_2021_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/ODU_Jersey_2021_NUM_Array",
    "label": "Old Dominion (2021)",
-   "preview": "02.jpg"
+   "preview": "02.jpg",
+   "verified": "path",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/ODU_jersey_2021_NUM_Array"
   },
   {
    "displayName": "KENT_Jersey_2023_NUM_Array",
    "path": "content/characters/player/parts/uniforms/jerseys/numbers/KENT_Jersey_2023_NUM_Array",
    "label": "Kent State (2023)",
-   "preview": "03.jpg"
+   "preview": "03.jpg",
+   "verified": "path",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/KENT_Jersey_2023_NUM_Array"
   },
   {
-   "displayName": "CCAR_jersey_2021_02_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/CCAR_jersey_2021_02_NUM_Array",
+   "displayName": "CCAR_Jersey_2021_02_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/CCAR_Jersey_2021_02_NUM_Array",
    "label": "Coastal Carolina (2021, alternate)",
-   "preview": "04.jpg"
+   "preview": "04.jpg",
+   "verified": "path",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/CCAR_jersey_2021_02_NUM_Array"
   },
   {
-   "displayName": "LOU_jersey_2021_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/LOU_jersey_2021_NUM_Array",
+   "displayName": "LOU_Jersey_2021_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/LOU_Jersey_2021_NUM_Array",
    "label": "Louisville (2021)",
-   "preview": "05.jpg"
+   "preview": "05.jpg",
+   "verified": "name",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/LOU_jersey_2021_NUM_Array"
   },
   {
    "displayName": "RICE_Jersey_2023_NUM_Array",
    "path": "content/characters/player/parts/uniforms/jerseys/numbers/RICE_Jersey_2023_NUM_Array",
    "label": "Rice (2023)",
-   "preview": "06.jpg"
+   "preview": "06.jpg",
+   "verified": "name",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/RICE_Jersey_2023_NUM_Array"
   },
   {
    "displayName": "TXST_Jersey_2021_NUM_Array",
    "path": "content/characters/player/parts/uniforms/jerseys/numbers/TXST_Jersey_2021_NUM_Array",
    "label": "Texas State (2021)",
-   "preview": "07.jpg"
+   "preview": "07.jpg",
+   "verified": "name",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/TXST_Jersey_2021_NUM_Array"
   },
   {
-   "displayName": "JVST_jersey_2023_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/JVST_jersey_2023_NUM_Array",
+   "displayName": "JVST_Jersey_2023_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/JVST_Jersey_2023_NUM_Array",
    "label": "Jacksonville State (2023)",
-   "preview": "08.jpg"
+   "preview": "08.jpg",
+   "verified": "name",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/JVST_jersey_2023_NUM_Array"
   },
   {
    "displayName": "KU_Jersey_2023_NUM_Array",
    "path": "content/characters/player/parts/uniforms/jerseys/numbers/KU_Jersey_2023_NUM_Array",
    "label": "Kansas (2023)",
-   "preview": "09.jpg"
+   "preview": "09.jpg",
+   "verified": "path",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/KU_Jersey_2023_NUM_Array"
   },
   {
-   "displayName": "TXST_jersey_2023_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/TXST_jersey_2023_NUM_Array",
+   "displayName": "TXST_Jersey_2023_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/TXST_Jersey_2023_NUM_Array",
    "label": "Texas State (2023)",
-   "preview": "10.jpg"
+   "preview": "10.jpg",
+   "verified": "path",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/TXST_jersey_2023_NUM_Array"
   },
   {
    "displayName": "LT_Jersey_2023_NUM_Array",
    "path": "content/characters/player/parts/uniforms/jerseys/numbers/LT_Jersey_2023_NUM_Array",
    "label": "Louisiana Tech (2023)",
-   "preview": "11.jpg"
+   "preview": "11.jpg",
+   "verified": "path",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/LT_Jersey_2023_NUM_Array"
   },
   {
-   "displayName": "Standard_jersey_2021_BALL_NUM_Array",
-   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Standard_jersey_2021_BALL_NUM_Array",
+   "displayName": "Standard_Jersey_2021_BALL_NUM_Array",
+   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Standard_Jersey_2021_BALL_NUM_Array",
    "label": "Ball State standard (2021)",
-   "preview": "12.jpg"
+   "preview": "12.jpg",
+   "verified": "path",
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Standard_jersey_2021_BALL_NUM_Array"
   },
   {
-   "displayName": "FIU_jersey_2021_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/FIU_jersey_2021_NUM_Array",
+   "displayName": "FIU_Jersey_2021_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/FIU_Jersey_2021_NUM_Array",
    "label": "FIU (2021)",
-   "preview": "13.jpg"
+   "preview": "13.jpg",
+   "verified": "name",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/FIU_jersey_2021_NUM_Array"
   },
   {
-   "displayName": "UTSA_jersey_2021_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/UTSA_jersey_2021_NUM_Array",
+   "displayName": "UTSA_Jersey_2021_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/UTSA_Jersey_2021_NUM_Array",
    "label": "UTSA (2021)",
-   "preview": "14.jpg"
+   "preview": "14.jpg",
+   "verified": "name",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/UTSA_jersey_2021_NUM_Array"
   },
   {
    "displayName": "ARST_Jersey_2023_NUM_Array",
    "path": "content/characters/player/parts/uniforms/jerseys/numbers/ARST_Jersey_2023_NUM_Array",
    "label": "Arkansas State (2023)",
-   "preview": "15.jpg"
+   "preview": "15.jpg",
+   "verified": "path",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/ARST_Jersey_2023_NUM_Array"
   },
   {
-   "displayName": "ARST_jersey_2023_02_NUM_Array",
-   "path": "content/characters/player/parts/uniforms/jerseys/numbers/ARST_jersey_2023_02_NUM_Array",
+   "displayName": "ARST_Jersey_2023_02_NUM_Array",
+   "path": "content/characters/player/parts/uniforms/jerseys/numbers/ARST_Jersey_2023_02_NUM_Array",
    "label": "Arkansas State (2023, alternate)",
-   "preview": "16.jpg"
+   "preview": "16.jpg",
+   "verified": "name",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/ARST_jersey_2023_02_NUM_Array"
   },
   {
    "displayName": "standard_jersey_2023_MSU_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/standard_jersey_2023_MSU_NUM_Array",
    "label": "Michigan State standard (2023)",
-   "preview": "17.jpg"
+   "preview": "17.jpg",
+   "verified": false,
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/standard_jersey_2023_MSU_NUM_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedAllLeague_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedAllLeague_NUM_Array",
    "label": "Nike Stroked All-League",
-   "preview": "18.jpg"
+   "preview": "18.jpg",
+   "verified": false,
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedAllLeague_NUM_Array"
   },
   {
-   "displayName": "standard_jersey_2021_MRSH_NUM_Array",
-   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/standard_jersey_2021_MRSH_NUM_Array",
+   "displayName": "Standard_Jersey_2021_MRSH_NUM_Array",
+   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Standard_Jersey_2021_MRSH_NUM_Array",
    "label": "Marshall standard (2021)",
-   "preview": "19.jpg"
+   "preview": "19.jpg",
+   "verified": "path",
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/standard_jersey_2021_MRSH_NUM_Array"
   },
   {
-   "displayName": "Nike_Jersey_2025_StrokedAllLeagueShadow_NUM_Arra",
-   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedAllLeagueShadow_NUM_Arra",
+   "displayName": "Nike_Jersey_2025_StrokedAllLeagueShadow_NUM_Array",
+   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedAllLeagueShadow_NUM_Array",
    "label": "Nike Stroked All-League Shadow",
-   "preview": "20.jpg"
+   "preview": "20.jpg",
+   "verified": "path",
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedAllLeagueShadow_NUM_Arra"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedBoulder_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBoulder_NUM_Array",
    "label": "Nike Stroked Boulder",
-   "preview": "21.jpg"
+   "preview": "21.jpg",
+   "verified": false,
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBoulder_NUM_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedBoulder2_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBoulder2_NUM_Array",
    "label": "Nike Stroked Boulder 2",
-   "preview": "22.jpg"
+   "preview": "22.jpg",
+   "verified": false,
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBoulder2_NUM_Array"
   },
   {
    "displayName": "LIB_Jersey_2023_Num_Array",
    "path": "content/characters/player/parts/uniforms/jerseys/numbers/LIB_Jersey_2023_Num_Array",
    "label": "Liberty (2023)",
-   "preview": "23.jpg"
+   "preview": "23.jpg",
+   "verified": "name",
+   "listedAs": "content/characters/player/parts/uniforms/jerseys/numbers/LIB_Jersey_2023_Num_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedBureau2_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBureau2_NUM_Array",
    "label": "Nike Stroked Bureau 2",
-   "preview": "24.jpg"
+   "preview": "24.jpg",
+   "verified": false,
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedBureau2_NUM_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedFullBlock_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedFullBlock_NUM_Array",
    "label": "Nike Stroked Full Block",
-   "preview": "25.jpg"
+   "preview": "25.jpg",
+   "verified": "path",
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedFullBlock_NUM_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedFullBlock4_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedFullBlock4_NUM_Array",
    "label": "Nike Stroked Full Block 4",
-   "preview": "26.jpg"
+   "preview": "26.jpg",
+   "verified": false,
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedFullBlock4_NUM_Array"
   },
   {
-   "displayName": "standard_Jersey_2023_MSU_Stroked_NUM_Array",
-   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/standard_Jersey_2023_MSU_Stroked_NUM_Array",
+   "displayName": "Standard_Jersey_2023_MSU_Stroked_NUM_Array",
+   "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Standard_Jersey_2023_MSU_Stroked_NUM_Array",
    "label": "Michigan State standard (2023, stroked)",
-   "preview": "27.jpg"
+   "preview": "27.jpg",
+   "verified": "path",
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/standard_Jersey_2023_MSU_Stroked_NUM_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedMichiganState2_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedMichiganState2_NUM_Array",
    "label": "Nike Stroked Michigan State 2",
-   "preview": "28.jpg"
+   "preview": "28.jpg",
+   "verified": false,
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedMichiganState2_NUM_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedVapor_Strike_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedVapor_Strike_NUM_Array",
    "label": "Nike Stroked Vapor Strike",
-   "preview": "29.jpg"
+   "preview": "29.jpg",
+   "verified": "path",
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedVapor_Strike_NUM_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedWideAllLeague_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedWideAllLeague_NUM_Array",
    "label": "Nike Stroked Wide All-League",
-   "preview": "30.jpg"
+   "preview": "30.jpg",
+   "verified": false,
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedWideAllLeague_NUM_Array"
   },
   {
    "displayName": "Nike_Jersey_2025_StrokedWideFullBlock_NUM_Array",
    "path": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedWideFullBlock_NUM_Array",
    "label": "Nike Stroked Wide Full Block",
-   "preview": "31.jpg"
+   "preview": "31.jpg",
+   "verified": "path",
+   "listedAs": "ContentShared/characters/player/parts/uniforms/jerseys/numbers/Nike_Jersey_2025_StrokedWideFullBlock_NUM_Array"
   }
  ]
 }

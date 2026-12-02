@@ -1369,7 +1369,8 @@ const BUNDLED_FONTS = [
   'CFB_InterDisplayBlack','CFB_RobotoCondensedBold','CFB_RobotoSlabBold','CFB_OpenSansCondBold',
   'CFB_LatoBlack','CFB_CabinBold','CFB_LiberationSansNarrowBold','CFB_DejaVuSansCondBold',
   'CFB_DejaVuSerifCondBold','CFB_GoBold','CFB_ClearSansBold','CFB_ArimoBold','CFB_TinosBold',
-  'CFB_PTSansNarrowBold','CFB_CaladeaBold','CFB_NotoSansBlack','CFB_NotoSansCondBlack','CFB_LobsterTwoBold'];
+  'CFB_PTSansNarrowBold','CFB_CaladeaBold','CFB_NotoSansBlack','CFB_NotoSansCondBlack','CFB_LobsterTwoBold',
+  'USR_001','USR_002','USR_003','USR_004','USR_005','USR_006','USR_007','USR_008','USR_009','USR_010','USR_011','USR_012','USR_013','USR_014','USR_015','USR_016','USR_017','USR_018','USR_019','USR_020','USR_021','USR_022','USR_023','USR_024','USR_025','USR_026','USR_027','USR_028','USR_029','USR_030','USR_031','USR_032','USR_033','USR_034','USR_035','USR_036','USR_037','USR_038','USR_039','USR_040','USR_041','USR_042','USR_043','USR_044','USR_045','USR_046','USR_047','USR_048','USR_049','USR_050','USR_051','USR_052','USR_053','USR_054','USR_055','USR_056','USR_057','USR_058','USR_059','USR_060','USR_061','USR_062','USR_063','USR_064','USR_065','USR_066','USR_067','USR_068','USR_069','USR_070','USR_071','USR_072','USR_073','USR_074','USR_075','USR_076','USR_077','USR_078','USR_079','USR_080','USR_081'];
 
 function canvasFontFamily(family){
   // System fallback values intentionally contain commas. Embedded/custom faces are

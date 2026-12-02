@@ -561,8 +561,8 @@
       return h('div', null,
         viewHead('Uniforms', 'Console-safe: only what the Team Builder website saves.'),
         tabs,
-        note('On the website path you can change the number font (from the fonts the website saves) and the helmet shell. Brand logos and other fonts are hidden because the website won\'t save them. Change colors and names on the website itself. To edit everything, pick the Frosty / MMC path on the Start page.'),
-        jersey && jersey.numberComp ? consoleFontCard(jersey, M.getPart(state.original, origVariant, 'jersey'), v) : null,
+        note('On the website path you can change the number font (from the fonts the website saves), its colors, and the helmet shell. Brand logos and other fonts are hidden because the website won\'t save them. To edit everything, pick the Frosty / MMC path on the Start page.'),
+        jersey && jersey.numberComp ? numbersStudio(jersey, M.getPart(state.original, origVariant, 'jersey'), v, { console: true }) : null,
         helmet ? helmetCard(helmet, M.getPart(state.original, origVariant, 'helmet'), { shellOnly: true }) : null);
     }
 
@@ -607,12 +607,18 @@
     return (base && base.hex) || M.getTeamColor(state.payload, 'primary') || '#1c3a5e';
   }
 
-  function numbersStudio(jersey, origJersey, v) {
+  // opts.console: the website path. Only the fonts the website saves (with an
+  // in-game render where there's no digit preview yet), and no spacing or size.
+  function numbersStudio(jersey, origJersey, v, opts = {}) {
     const d = state.data;
-    const fonts = M.listNumberFonts(d);
+    const fonts = opts.console ? (d.consoleFonts || []) : M.listNumberFonts(d);
     const fontLabel = (f) => f.label || f.displayName;
-    const current = M.findFontByPath(d, M.currentNumberFontPath(jersey));
+    const samePath = (a, b) => fontKey(a) === fontKey(b);
+    const current = opts.console
+      ? fonts.find((f) => samePath(f.path, M.currentNumberFontPath(jersey))) || null
+      : M.findFontByPath(d, M.currentNumberFontPath(jersey));
     const currentLabel = current ? fontLabel(current) : String(M.currentNumberFontPath(jersey)).split('/').pop() || '(none)';
+    const renderImage = (font) => font && font.preview ? `../assets/console-previews/${font.preview}` : null;
 
     const positions = d.numberSizePositions.filter((pos) => M.getDeep(jersey, ['numberMaterialSettings', 'offsetScaleSpacing', pos.field]));
     if (!positions.some((pos) => pos.key === state.previewPos)) state.previewPos = positions.length ? positions[0].key : 'chest';
@@ -670,6 +676,14 @@
         try { digits = await loadDigits(entry); } catch { text = 'Could not load this font\'s preview.'; }
       } else if (params.fontPath) {
         text = 'No preview image for this font. You can still use it.';
+        const shown = hoverFont || current;
+        const img = !entry && renderImage(shown);
+        if (img) {
+          if (token !== drawToken) return;
+          drawRender(big, img);
+          caption.textContent = `${fontLabel(shown)}: in-game render (fixed colors). A color preview needs this font's number texture.`;
+          return;
+        }
       }
       if (token !== drawToken) return;
       const r = render(params, digits, entry);
@@ -683,6 +697,17 @@
 
     // ----- font browser -----
     const grid = h('div', { class: 'font-grid' });
+    function drawRender(canvas, src) {
+      const img = new Image();
+      img.onload = () => {
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const k = Math.min(canvas.width / img.width, canvas.height / img.height);
+        ctx.drawImage(img, (canvas.width - img.width * k) / 2, (canvas.height - img.height * k) / 2, img.width * k, img.height * k);
+      };
+      img.src = src;
+    }
     const visible = new Set();
     const thumbSuffix = () => [state.previewNumber, state.previewPos, background(), ...colors(), M.getNumberSpacing(jersey)].join('|');
     async function drawThumb(tile) {
@@ -695,7 +720,11 @@
       const ctx = tile.canvas.getContext('2d');
       if (cached) { ctx.putImageData(cached, 0, 0); return; }
       const entry = previewEntry(font.path);
-      if (!entry) { tile.classList.add('no-preview'); return; }
+      if (!entry) {
+        if (renderImage(font)) drawRender(tile.canvas, renderImage(font));
+        else tile.classList.add('no-preview');
+        return;
+      }
       let digits;
       try { digits = await loadDigits(entry); } catch { tile.drawnKey = null; return; }
       if (tile.drawnKey !== suffix) return;
@@ -719,7 +748,7 @@
     };
 
     const tiles = fonts.map((font) => {
-      const isCurrent = current && current.path === font.path;
+      const isCurrent = !!current && samePath(current.path, font.path);
       const canvas = h('canvas', { width: THUMB_W, height: THUMB_H });
       const tile = h('button', {
         class: 'font-tile' + (isCurrent ? ' current' : ''),
@@ -727,7 +756,9 @@
         onclick: () => { if (!isCurrent) applyFont(font); },
         onmouseenter: () => { hoverFont = font; drawBig(); },
         onmouseleave: () => { if (hoverFont === font) { hoverFont = null; drawBig(); } },
-      }, canvas, h('span', { class: 'font-tile-label', text: fontLabel(font) }), isCurrent ? h('span', { class: 'font-tile-tag', text: 'Current' }) : null);
+      }, canvas, h('span', { class: 'font-tile-label', text: fontLabel(font) }), isCurrent ? h('span', { class: 'font-tile-tag', text: 'Current' }) : null,
+      opts.console && !previewEntry(font.path) ? h('span', { class: 'font-tile-flag', text: 'No color preview yet', title: 'Shown as an in-game render. A color preview needs this font\'s number texture (.dds).' }) : null,
+      opts.console && font.verified === false ? h('span', { class: 'font-tile-flag', text: 'Path not confirmed yet', title: `Built from the list entry ${String(font.listedAs || '').split('/').pop()}.` }) : null);
       tile.font = font;
       tile.canvas = canvas;
       tile.search = `${fontLabel(font)} ${font.displayName}`.toLowerCase();
@@ -815,20 +846,23 @@
     return h('section', { class: 'card numbers-studio' },
       h('div', { class: 'card-head' },
         h('h2', { text: `Jersey numbers · ${v.label}` }),
-        h('span', { class: 'small muted', text: 'Font, colors, spacing and size of the numbers on this jersey.' })),
+        h('span', { class: 'small muted', text: opts.console ? `Font and colors of the numbers. ${fonts.length} fonts the Team Builder website saves.` : 'Font, colors, spacing and size of the numbers on this jersey.' })),
       h('div', { class: 'numbers-layout' },
         h('div', null,
           h('div', { class: 'section-label', text: 'Font' }),
           h('div', { class: 'current-font' }, h('b', { text: currentLabel }),
             current ? h('span', { class: 'small muted', text: current.displayName }) : null),
+          opts.console && !current && origJersey && !samePath(M.currentNumberFontPath(jersey), M.currentNumberFontPath(origJersey))
+            ? note('The website won\'t save this font. Pick one from the list, or Undo it in Changes.', 'err')
+            : opts.console && !current ? h('div', { class: 'small muted', text: 'The team\'s own font from the website, which it keeps.' }) : null,
           colorRows.length ? [h('div', { class: 'section-label', text: 'Colors' }), colorRows,
             chInfo.confirmed ? null : note('This font isn\'t in the confirmed list, so the color slots shown are a best guess from the file.', 'warn')] : null,
-          spacingRow ? [h('div', { class: 'section-label', text: 'Spacing' }), spacingRow,
+          !opts.console && spacingRow ? [h('div', { class: 'section-label', text: 'Spacing' }), spacingRow,
             h('div', { class: 'slider-scale' }, h('span', { text: '← Closer together' }), h('span', { text: 'Further apart →' })),
             Array.isArray(nms.playerNumberAdjust) && nms.playerNumberAdjust.length
               ? h('div', { class: 'small muted', text: `${nms.playerNumberAdjust.length} number${nms.playerNumberAdjust.length === 1 ? '' : 's'} (like ${nms.playerNumberAdjust.slice(0, 3).map((a) => a.number).join(', ')}) get their own spacing in game, usually tighter for thin 1s. Type one in the preview to see it.` })
               : null] : null,
-          sizeRows.length ? [h('div', { class: 'section-label', text: 'Size' }), sizeRows,
+          !opts.console && sizeRows.length ? [h('div', { class: 'section-label', text: 'Size' }), sizeRows,
             note('Higher % should give bigger numbers in-game. Two players reported this direction, but it hasn\'t been fully confirmed yet, so check in game.', 'warn')] : null,
           h('div', { class: 'font-browser' },
             h('div', { class: 'row' }, h('div', { class: 'section-label', style: 'margin:0', text: 'Change font' }), h('div', { class: 'spacer' }), count),
@@ -868,47 +902,6 @@
 
   // ---------- console path: number fonts the website saves ----------
   const consoleMode = () => state.goal === 'website';
-
-  function consoleFontCard(jersey, origJersey, v) {
-    const fonts = state.data.consoleFonts || [];
-    const now = String(M.currentNumberFontPath(jersey));
-    const was = origJersey ? String(M.currentNumberFontPath(origJersey)) : '';
-    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-    const current = fonts.find((f) => same(f.path, now));
-    const own = !current && same(now, was);
-    const search = h('input', { class: 'input', type: 'search', placeholder: `Search ${fonts.length} fonts…`, value: state.fontQuery });
-    const grid = h('div', { class: 'console-font-grid' });
-    const fill = () => {
-      const q = search.value.trim().toLowerCase();
-      state.fontQuery = search.value;
-      grid.replaceChildren(...fonts.filter((f) => !q || `${f.label} ${f.displayName}`.toLowerCase().includes(q)).map((f) => h('button', {
-        class: 'console-font' + (f === current ? ' active' : ''), title: f.displayName,
-        onclick: () => {
-          const res = M.applyNumberFont(jersey, f, state.data);
-          if (!res.ok) { toast(res.message, 'err'); return; }
-          edited(`${v.label} number font → ${f.label}`);
-          rerender();
-        },
-      },
-      h('img', { src: `../assets/console-previews/${f.preview}`, alt: '', loading: 'lazy' }),
-      h('span', { class: 'console-font-name', text: f.label }))));
-    };
-    search.addEventListener('input', fill);
-    fill();
-    const label = current ? current.label : now.split('/').pop() || '(none)';
-    return card('Jersey number font', `${fonts.length} fonts the Team Builder website saves. Previews are in-game renders.`,
-      h('div', { class: 'small muted', style: 'margin-bottom:8px' }, 'Current: ', h('b', { text: label }),
-        own ? ' (the team\'s own font from the website, which it keeps)' : null,
-        !current && !own ? h('span', { class: 'err-text', text: '  · the website won\'t save this one' }) : null,
-        !same(now, was) && origJersey ? h('button', {
-          class: 'link-btn', text: 'Put back the original',
-          onclick: () => {
-            const orig = { displayName: was.split('/').pop(), path: was, label: was.split('/').pop() };
-            if (M.applyNumberFont(jersey, M.findFontByPath(state.data, was) || orig, state.data).ok) { edited(`${v.label} number font put back`); rerender(); }
-          },
-        }) : null),
-      search, grid);
-  }
 
   // ---------- brand logo (vendor decal) ----------
   const decalPreviews = { index: null };

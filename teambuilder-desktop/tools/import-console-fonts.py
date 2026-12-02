@@ -6,10 +6,20 @@ saves) from a JAGTOOL gallery: JAGTOOL_GALLERY.txt plus its previews/ folder.
 Writes src/data/console-fonts.json and src/assets/console-previews/NN.jpg
 (the jersey renders, cropped to the chest and shrunk to 240 px wide).
 Each line of the gallery file is: <nn> TAB <font texture path> TAB <preview png>.
-Paths are kept exactly as listed; that's what the website accepts.
+
+The listed paths are search hints, not exact paths: names can be cut short
+(..._NUM_Arra), differ in capitals, or sit under content/ instead of
+ContentShared/. Each one is matched against the font paths the app already
+knows from real team files (catalog, number previews, tint maps) and the real
+path is used ("verified": "path"). Otherwise, if the file name is in the
+gallery folder's FONT_PROFILES_CHECKLIST.md (names from real uniform files),
+that spelling is used with the listed folder ("verified": "name"). Anything
+else keeps the hint with a repaired ending ("verified": false), and the app
+marks it as unconfirmed.
 """
 import json
 import os
+import re
 import sys
 
 from PIL import Image
@@ -43,8 +53,54 @@ def label(name):
     return f'{school} ({year}{alt})'
 
 
+def known_paths(root):
+    """Real font texture paths, keyed by lower case, from the app's own data."""
+    data = json.load(open(os.path.join(root, 'src', 'data', 'tb-data.json'), encoding='utf-8'))
+    extra = json.load(open(os.path.join(root, 'src', 'data', 'extra-fonts.json'), encoding='utf-8'))
+    previews = json.load(open(os.path.join(root, 'src', 'assets', 'number-previews', 'index.json'), encoding='utf-8'))
+    found = {}
+    nf = data['catalog']['numberFonts']
+    for f in nf['jersey'] + nf.get('alts', []) + extra.get('fonts', []):
+        found.setdefault(f['path'].replace('/uniforms/comp/', '/uniforms/').lower(), f['path'].replace('/uniforms/comp/', '/uniforms/'))
+    for key in list(previews) + list(data['numberFontTintChannels']):
+        found.setdefault(key.lower(), key)  # lower case only; a catalog spelling wins
+    return found
+
+
+def checklist_names(folder):
+    """File names from the gallery's FONT_PROFILES_CHECKLIST.md, keyed by lower case."""
+    try:
+        text = open(os.path.join(folder, 'FONT_PROFILES_CHECKLIST.md'), encoding='utf-8').read()
+    except OSError:
+        return {}
+    return {n.lower(): n for n in re.findall(r'`([A-Za-z0-9_]+_NUM_Array)`', text, flags=re.I)}
+
+
+def resolve(hint, known, names):
+    """(real path, how it was confirmed) for a listed path."""
+    name = hint.split('/')[-1]
+    name = re.sub(r'_num_arr?a?y?$', '_NUM_Array', name, flags=re.I)  # cut-off endings
+    folder = hint.rsplit('/', 1)[0]
+    tails = [folder]
+    for a, b in (('ContentShared/', 'content/'), ('content/', 'ContentShared/')):
+        if folder.startswith(a):
+            tails.append(b + folder[len(a):])
+    for f in tails:
+        hit = known.get(f'{f}/{name}'.lower())
+        if hit:
+            # Some sources only have lower case; keep a readable spelling then.
+            if hit == hit.lower():
+                hit = f'{f}/{names.get(name.lower(), name)}'
+            return hit, 'path'
+    if name.lower() in names:
+        return f'{folder}/{names[name.lower()]}', 'name'
+    return f'{folder}/{name}', False
+
+
 def main(folder):
     root = os.path.join(os.path.dirname(__file__), '..')
+    known = known_paths(root)
+    names = checklist_names(folder)
     out_dir = os.path.join(root, 'src', 'assets', 'console-previews')
     os.makedirs(out_dir, exist_ok=True)
     fonts = []
@@ -52,7 +108,8 @@ def main(folder):
         for line in fh:
             if not line.strip():
                 continue
-            nn, path, preview = line.rstrip('\r\n').split('\t')
+            nn, hint, preview = line.rstrip('\r\n').split('\t')
+            path, verified = resolve(hint, known, names)
             img = Image.open(os.path.join(folder, preview)).convert('RGBA')
             flat = Image.new('RGB', img.size, (255, 255, 255))
             flat.paste(img, mask=img.split()[3])
@@ -63,12 +120,16 @@ def main(folder):
             file = f'{nn}.jpg'
             crop.save(os.path.join(out_dir, file), quality=82, optimize=True)
             name = path.split('/')[-1]
-            fonts.append({'displayName': name, 'path': path, 'label': label(name), 'preview': file})
+            fonts.append({'displayName': name, 'path': path, 'label': label(name), 'preview': file, 'verified': verified, 'listedAs': hint})
     with open(os.path.join(root, 'src', 'data', 'console-fonts.json'), 'w', encoding='utf-8') as fh:
         json.dump({'source': 'JAGTOOL gallery (fonts the Team Builder website saves)', 'fonts': fonts}, fh, indent=1)
     print(f'{len(fonts)} console fonts')
     for f in fonts:
-        print(f"  {f['label']:<36} {f['displayName']}")
+        changed = '' if f['path'] == f['listedAs'] else f"   (listed as {f['listedAs'].split('/')[-1]})"
+        mark = {'path': 'path', 'name': 'name', False: '??  '}[f['verified']]
+        print(f"  {mark:<5}{f['label']:<40} {f['path']}{changed}")
+    count = lambda v: sum(f['verified'] == v for f in fonts)
+    print(f"{count('path')} matched a known path, {count('name')} a known file name; {count(False)} unconfirmed (kept as listed, ending repaired)")
 
 
 if __name__ == '__main__':
