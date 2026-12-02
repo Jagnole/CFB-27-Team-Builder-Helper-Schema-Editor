@@ -42,9 +42,14 @@ button, input, select { font: inherit; color: inherit; }
 .ms-region-head small { display: block; color: var(--tb-muted); font-size: 11px; }
 .ms-swatch { width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
 .ms-region-body { display: flex; flex-direction: column; gap: 8px; }
-.ms-row, .ms-color, .ms-slider { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; }
+.ms-row, .ms-color, .ms-slider { display: grid; grid-template-columns: 96px 1fr auto; gap: 8px; align-items: center; }
 .ms-row span, .ms-color span, .ms-slider span:first-child { color: var(--tb-muted); font-size: 12px; }
-.ms-color { grid-template-columns: 110px 40px 1fr; }
+.ms-color { grid-template-columns: 96px 40px minmax(60px, 1fr) auto; }
+.ms-clear { border: 1px solid var(--tb-line); background: var(--panel); border-radius: 6px; padding: 5px 8px; cursor: pointer; font-size: 11px; color: var(--tb-muted); }
+.ms-clear:hover { border-color: var(--tb-accent); color: var(--tb-text); }
+.ms-clear.active { border-color: var(--tb-accent); color: var(--tb-text); background: repeating-conic-gradient(#3a4050 0% 25%, #262b36 0% 50%) 0 0 / 10px 10px; }
+.ms-color.is-clear input[type=color] { opacity: .35; }
+.ms-color.is-clear .ms-hex { color: var(--tb-muted); }
 .ms-color input[type=color] { width: 40px; height: 30px; border: 1px solid var(--tb-line); border-radius: 6px; padding: 0; background: none; cursor: pointer; }
 .ms-hex, .ms-select { background: var(--tb-bg); border: 1px solid var(--tb-line); border-radius: 6px; padding: 6px 8px; width: 100%; }
 .ms-hex { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }

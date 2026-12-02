@@ -1,6 +1,7 @@
 // Generated patterns for the Mask & Stripe Studio: each fills a whole canvas
 // from two colors, a scale, an angle and (for the random ones) a seed.
 //   TBPatterns.draw(ctx, w, h, { type, a, b, scale, angle, seed })
+//   a / b: '#rrggbb' or 'transparent' (that part of the pattern is see-through)
 //   TBPatterns.TYPES -> [{ id, label, angle, seed, defaultAngle }]   (angle/seed: which controls apply)
 (function (root) {
   'use strict';
@@ -72,7 +73,34 @@
     ctx.putImageData(img, 0, 0);
   }
 
+  const isClear = (c) => String(c).toLowerCase() === 'transparent';
+
+  // With a transparent color, the pattern is drawn in pure red (a) and pure
+  // blue (b) first; every pixel is some blend of the two (plus darkening for
+  // camo's shadow tone), so it can be remapped to the real colors and alpha.
+  // Soft edges between the two stay soft.
   function draw(ctx, w, h, opts) {
+    const o = Object.assign({ a: '#ffffff', b: '#000000' }, opts);
+    if (!isClear(o.a) && !isClear(o.b)) { drawOpaque(ctx, w, h, o); return; }
+    drawOpaque(ctx, w, h, { ...o, a: '#ff0000', b: '#0000ff' });
+    // A see-through color borrows the other color's RGB so blended edges don't darken.
+    const A = isClear(o.a) ? [...(isClear(o.b) ? [0, 0, 0] : hex(o.b)), 0] : [...hex(o.a), 255];
+    const B = isClear(o.b) ? [...(isClear(o.a) ? [0, 0, 0] : hex(o.a)), 0] : [...hex(o.b), 255];
+    const img = ctx.getImageData(0, 0, w, h);
+    const p = img.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const sum = p[i] + p[i + 2];
+      const t = sum ? p[i] / sum : 0; // weight of a
+      const shade = Math.min(1, sum / 255);
+      p[i] = Math.round((A[0] * t + B[0] * (1 - t)) * shade);
+      p[i + 1] = Math.round((A[1] * t + B[1] * (1 - t)) * shade);
+      p[i + 2] = Math.round((A[2] * t + B[2] * (1 - t)) * shade);
+      p[i + 3] = Math.round((A[3] * t + B[3] * (1 - t)) * (p[i + 3] / 255));
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function drawOpaque(ctx, w, h, opts) {
     const o = Object.assign({ type: 'stripes', a: '#ffffff', b: '#000000', scale: 100, angle: 0, seed: 7 }, opts);
     const A = hex(o.a), B = hex(o.b);
     const u = Math.max(4, 40 * (o.scale / 100)); // base cell size in px

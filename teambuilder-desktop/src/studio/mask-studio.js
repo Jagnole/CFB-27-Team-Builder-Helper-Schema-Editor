@@ -123,19 +123,34 @@
   }
 
   // ---- region controls ----
+  // A color, or 'transparent' (Transparent button): that part of the PNG is see-through.
   function colorField(label, value, onChange, targetName) {
-    const picker = el('input', { type: 'color', value });
-    const text = el('input', { type: 'text', class: 'ms-hex', value: value.toUpperCase(), maxlength: 7, spellcheck: false });
-    const set = (v) => { picker.value = v.toLowerCase(); text.value = v.toUpperCase(); onChange(v.toLowerCase()); };
+    let clear = value === 'transparent';
+    let solid = clear ? '#ffffff' : value;
+    const picker = el('input', { type: 'color', value: solid });
+    const text = el('input', { type: 'text', class: 'ms-hex', maxlength: 11, spellcheck: false });
+    const toggle = el('button', { type: 'button', class: 'ms-clear', title: 'Make this color see-through in the PNG', text: 'Transparent' });
+    const wrap = el('div', { class: 'ms-color' }, el('span', { text: label }), picker, text, toggle);
+    const show = () => {
+      picker.value = solid;
+      text.value = clear ? 'None' : solid.toUpperCase();
+      toggle.classList.toggle('active', clear);
+      wrap.classList.toggle('is-clear', clear);
+    };
+    const set = (v) => { solid = v.toLowerCase(); clear = false; show(); onChange(solid); };
     picker.addEventListener('input', () => set(picker.value));
     text.addEventListener('change', () => {
-      let v = text.value.trim(); if (!v.startsWith('#')) v = '#' + v;
-      if (/^#[0-9a-f]{6}$/i.test(v)) set(v); else text.value = picker.value.toUpperCase();
+      let v = text.value.trim();
+      if (/^(none|transparent|clear)$/i.test(v)) { clear = true; show(); onChange('transparent'); return; }
+      if (!v.startsWith('#')) v = '#' + v;
+      if (/^#[0-9a-f]{6}$/i.test(v)) set(v); else show();
     });
+    toggle.addEventListener('click', () => { clear = !clear; show(); onChange(clear ? 'transparent' : solid); remember(field); });
     const field = { label: targetName || label, set };
     [picker, text].forEach((n) => n.addEventListener('focus', () => remember(field)));
     picker.addEventListener('click', () => remember(field));
-    return el('label', { class: 'ms-color' }, el('span', { text: label }), picker, text);
+    show();
+    return wrap;
   }
 
   function remember(field) {
@@ -221,7 +236,7 @@
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     const ctx = c.getContext('2d');
-    if (cfg.mode === 'color') { ctx.fillStyle = cfg.color; ctx.fillRect(0, 0, w, h); }
+    if (cfg.mode === 'color') { if (cfg.color !== 'transparent') { ctx.fillStyle = cfg.color; ctx.fillRect(0, 0, w, h); } }
     else if (cfg.mode === 'pattern') window.TBPatterns.draw(ctx, w, h, cfg.pattern);
     else if (cfg.image) {
       const img = cfg.image, s = cfg.imageScale / 100;

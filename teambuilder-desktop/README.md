@@ -150,7 +150,7 @@ the app (sidebar → **Design Studio**) and works offline. Two tools:
 - **Masks & stripes:** pick a collar, chest or helmet-stripe mask (or add your
   own) and fill each red / green / blue area with a color, one of 16
   generated patterns (stripes, chevron, plaid, argyle, houndstooth, camo,
-  digital camo, topographic lines, carbon fiber and more) or your own image.
+  digital camo, topographic lines, carbon fiber and more) or your own image. Any color can be set to **Transparent** (a see-through pattern background, or an area left out of the PNG).
 
 The bar above both has the website tint colors (pure red, green and blue,
 which the website recolors with a layer's main, second and third colors) and
