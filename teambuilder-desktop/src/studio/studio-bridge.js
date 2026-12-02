@@ -120,6 +120,113 @@
     if (e.data.type === 'tb-studio:apply') apply(String(e.data.hex || ''));
   });
 
+  // ---- arch curve (studio.js calls curveData but doesn't define it) ----
+  // u: -1..1 across the line; amount: px (positive arches up); returns
+  // [y offset, slope] with the line kept centred on its baseline.
+  if (typeof curveData !== 'function') {
+    window.curveData = function (u, amount, hw, type) {
+      const A = amount, H = Math.max(hw, 1);
+      if (type === 'fan') {
+        const R = (H * H + A * A) / (2 * Math.max(Math.abs(A), 0.001));
+        const dx = u * H, y0 = Math.sqrt(Math.max(R * R - dx * dx, 1));
+        return [-Math.sign(A) * (y0 - Math.sqrt(Math.max(R * R - H * H, 0))) + A / 2, Math.sign(A) * dx / y0];
+      }
+      if (type === 'bridge') return [-A * (1 - Math.abs(u)) + A / 2, A * Math.sign(u) / H];
+      if (type === 'rise') return [-A * u, -A / H];
+      if (type === 'fisheye') return [-A * Math.cos(u * Math.PI / 2) + A / 2, A * (Math.PI / 2) * Math.sin(u * Math.PI / 2) / H];
+      return [-A * (1 - u * u) + A / 2, 2 * A * u / H]; // classic collegiate arch
+    };
+  }
+
+  // ---- connected script: each line drawn in one piece ----
+  // The studio draws letter by letter, which drops a script font's joining
+  // forms, ligatures and kerning, so letters don't connect. When this is on
+  // (automatic for fonts in a Script section), a line is drawn as one string,
+  // so the font's own connections make one continuous stroke. Arch and warp
+  // still apply (as thin vertical slices); per-letter edits, optical kerning
+  // and vintage jitter don't.
+  let connectEl = null;
+  const isScriptFont = (family) => [...document.querySelectorAll('#txtFont optgroup')]
+    .some((g) => /script/i.test(g.label) && [...g.querySelectorAll('option')].some((o) => o.value === family));
+  const connected = () => !!(connectEl && connectEl.checked);
+  const baseMeasure = window.measureSpacedText;
+  const baseDraw = window.drawSpacedText;
+
+  window.measureSpacedText = function (ctx, text, letterSpacing) {
+    if (!connected()) return baseMeasure(ctx, text, letterSpacing);
+    if (!text) return 0;
+    const prev = ctx.letterSpacing;
+    ctx.letterSpacing = `${letterSpacing}px`;
+    const w = ctx.measureText(text).width;
+    ctx.letterSpacing = prev;
+    return w;
+  };
+
+  window.drawSpacedText = function (ctx, text, x, y, letterSpacing, mode, archAmount = 0) {
+    if (!connected()) return baseDraw(ctx, text, x, y, letterSpacing, mode, archAmount);
+    if (!text) return undefined;
+    const paint = () => (mode === 'stroke' ? ctx.strokeText(text, x, y) : ctx.fillText(text, x, y));
+    ctx.save();
+    ctx.letterSpacing = `${letterSpacing}px`;
+    ctx.textAlign = 'center';
+    let warp = false;
+    try { warp = !!(ACTIVE_WARP && ACTIVE_WARP.on); } catch { /* studio.js global */ }
+    if (!archAmount && !warp) { paint(); ctx.restore(); return undefined; }
+    const total = ctx.measureText(text).width, hw = Math.max(total / 2, 1);
+    const fontSize = parseFloat(ctx.font) || 100;
+    const pad = (ctx.lineWidth || 0) + fontSize * 0.6;
+    let type = 'parabola';
+    try { type = ACTIVE_ARCH_TYPE; } catch { /* default */ }
+    const offset = (cx) => {
+      const u = Math.max(-1, Math.min(1, (cx - x) / hw));
+      let dy = archAmount ? window.curveData(u, archAmount, hw, type)[0] : 0;
+      if (warp) { try { dy += warpGlyphData(u, fontSize).y; } catch { /* studio.js global */ } }
+      return dy;
+    };
+    // Slices line up with device pixels when nothing is rotated or slanted, so no seams show.
+    const m = ctx.getTransform();
+    const aligned = Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6 && m.a > 0;
+    const left = x - hw - pad, right = x + hw + pad;
+    const devStep = 3;
+    const step = aligned ? devStep / m.a : Math.max(2, fontSize / 40);
+    let start = left;
+    if (aligned) start = (Math.floor((left * m.a + m.e) / devStep) * devStep - m.e) / m.a;
+    for (let sx = start; sx < right; sx += step) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sx, y - fontSize * 4, step + (aligned ? 0 : 0.6 / Math.max(m.a, 0.01)), fontSize * 8);
+      ctx.clip();
+      ctx.translate(0, offset(sx + step / 2));
+      paint();
+      ctx.restore();
+    }
+    ctx.restore();
+    return undefined;
+  };
+
+  function addConnectToggle() {
+    const italic = document.getElementById('txtItalicOn');
+    const row = italic && italic.closest('.toggle-row');
+    if (!row) return;
+    connectEl = el('input', { id: 'txtConnectScript', type: 'checkbox' });
+    const wrap = el('div', { class: 'tbb-connect' },
+      el('div', { class: 'toggle-row' },
+        el('span', { style: 'font-size:12.5px;color:var(--ink-dim);', text: 'Connected script (one continuous stroke)' }),
+        el('label', { class: 'switch' }, connectEl, el('span', { class: 'slider-toggle' }))),
+      el('div', { class: 'hint', text: 'Draws each line in one piece so script letters join the way the font designed them. On automatically for fonts in a Script section. Per-letter edits, optical kerning and vintage jitter don\'t apply while it\'s on.' }));
+    row.parentNode.insertBefore(wrap, row);
+    // Saved with the design like the studio's own settings.
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem('jerseyTextEditorV9Autosave') || 'null'); } catch { saved = null; }
+    const font = document.getElementById('txtFont');
+    connectEl.checked = saved && typeof saved.txtConnectScript === 'boolean' ? saved.txtConnectScript : isScriptFont(font && font.value);
+    const changed = () => { try { render(); v9Record(); } catch { /* studio.js globals */ } };
+    connectEl.addEventListener('change', changed);
+    if (font) font.addEventListener('change', () => { connectEl.checked = isScriptFont(font.value); changed(); });
+  }
+
+  addConnectToggle();
+  try { render(); } catch { /* studio.js global */ }
   hookUpload();
   restoreFonts();
   window.parent.postMessage({ type: 'tb-studio:ready' }, '*');

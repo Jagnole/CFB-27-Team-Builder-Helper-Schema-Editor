@@ -1,0 +1,12 @@
+{
+  "about": "Fonts added to the Design Studio on top of RBNBNKS' set (tools/import-design-studio.js). group is the font list section; script fonts draw connected by default. Licenses: Lobster is SIL OFL; Campana Script, Bracelet Script and Carta Bianca are personal-use fonts by Mans Greback (see the READ_BEFORE files); Vintage Charge came without a license file.",
+  "fonts": [
+    { "family": "SCR_Lobster", "file": "Lobster-1.4.otf", "label": "Lobster — Classic Script", "group": "CFB • Script", "script": true },
+    { "family": "SCR_CampanaScript", "file": "CampanaScript_PERSONAL_USE_ONLY.otf", "label": "Campana Script — Vintage Brush", "group": "CFB • Script", "script": true },
+    { "family": "SCR_BraceletScript", "file": "BraceletScript_PERSONAL_USE_ONLY.otf", "label": "Bracelet Script — Bold Retro", "group": "CFB • Script", "script": true },
+    { "family": "SCR_CartaBianca", "file": "CartaBianca-Regular_PERSONAL_USE_ONLY.otf", "label": "Carta Bianca — Inline Poster Script", "group": "CFB • Script", "script": true },
+    { "family": "SCR_CartaBiancaPlain", "file": "CartaBianca-Plain_PERSONAL_USE_ONLY.otf", "label": "Carta Bianca Plain — Solid Poster Script", "group": "CFB • Script", "script": true },
+    { "family": "SCR_CartaBiancaShadow", "file": "CartaBianca-Shadow_PERSONAL_USE_ONLY.otf", "label": "Carta Bianca Shadow — Drop Layer", "group": "CFB • Script", "script": true },
+    { "family": "SCR_VintageCharge", "file": "VintageCharge-Regular.otf", "label": "Vintage Charge — Athletic Script", "group": "CFB • Script", "script": true }
+  ]
+}

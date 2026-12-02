@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mask &amp; Stripe Studio</title>
+  <link rel="stylesheet" href="mask-studio.css">
+</head>
+<body>
+  <main class="ms">
+    <aside class="ms-side">
+      <div class="ms-tabs" role="tablist">
+        <button type="button" data-group="decal" class="active">Decal masks</button>
+        <button type="button" data-group="stripes">Helmet stripes</button>
+        <button type="button" data-group="mine">Your masks</button>
+      </div>
+      <div class="ms-grid" id="maskGrid"></div>
+      <label class="ms-upload">
+        <input type="file" id="maskUpload" accept="image/png,image/webp">
+        <span>Add your own mask (PNG with red / green / blue areas)</span>
+      </label>
+      <h2 class="ms-label">Regions</h2>
+      <div id="regionList"></div>
+    </aside>
+    <section class="ms-main">
+      <div class="ms-toolbar">
+        <div class="ms-seg" id="bgSeg">
+          <button type="button" data-bg="check" class="active">Transparent</button>
+          <button type="button" data-bg="dark">Dark</button>
+          <button type="button" data-bg="light">Light</button>
+        </div>
+        <span class="ms-status" id="status"></span>
+        <button type="button" class="ms-download" id="download" disabled>Download PNG</button>
+      </div>
+      <div class="ms-canvas-wrap bg-check" id="canvasWrap"><canvas id="canvas"></canvas></div>
+      <p class="ms-hint">Each red, green and blue area of the mask gets a color, a generated pattern or your own image. The PNG keeps the mask's soft edges, ready to upload as a custom layer on the Team Builder website.</p>
+    </section>
+  </main>
+  <script src="patterns.js"></script>
+  <script src="mask-studio.js"></script>
+</body>
+</html>

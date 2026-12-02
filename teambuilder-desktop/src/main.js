@@ -446,7 +446,10 @@ function registerIpc() {
 // RBNBNKS' Design Studio runs in a frame on its own origin (tbstudio://app/),
 // so it keeps its own saved work and fonts and can't reach the app's bridge.
 protocol.registerSchemesAsPrivileged([{ scheme: 'tbstudio', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
-const STUDIO_TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const STUDIO_TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.otf': 'font/otf', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.png': 'image/png',
+};
 const STUDIO_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob:; frame-ancestors 'self' file:";
 
 function serveStudio() {

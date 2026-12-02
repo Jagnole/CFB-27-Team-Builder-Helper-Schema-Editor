@@ -11,6 +11,11 @@
 //    --open-fonts-only leaves those 81 out and keeps the 24 open-licensed
 //    faces; people can still add fonts they own with "Upload custom font",
 //    which the app keeps between sessions (see studio-bridge.js).
+//  - Fonts listed in studio-extras/fonts.json are added (copied to
+//    src/studio/fonts/ with their license notes, loaded with @font-face, and
+//    listed in their font-list section).
+//  - The masks/ folder is copied for the Mask & Stripe Studio
+//    (src/studio/mask-studio.*, written for the app).
 //  - The extension's top nav (links to its other pages) is removed.
 //  - studio-bridge.css / studio-bridge.js are loaded after the studio's own
 //    files; they theme it to the app and add the app's extras. The studio's own
@@ -47,6 +52,28 @@ if (!keepFonts) {
   html = html.replace(note, 'The stock fonts are open-licensed. The imported library includes demo and personal-use fonts: check a font\'s own license before using it for anything you sell.');
 }
 
+// Extra fonts (studio-extras/fonts.json).
+const extrasDir = path.join(__dirname, '..', 'studio-extras');
+const extras = JSON.parse(fs.readFileSync(path.join(extrasDir, 'fonts.json'), 'utf8')).fonts;
+fs.rmSync(path.join(out, 'fonts'), { recursive: true, force: true });
+fs.mkdirSync(path.join(out, 'fonts'));
+for (const f of fs.readdirSync(path.join(extrasDir, 'fonts'))) fs.copyFileSync(path.join(extrasDir, 'fonts', f), path.join(out, 'fonts', f));
+const faces = extras.map((f) => `@font-face{font-family:'${f.family}';src:url('fonts/${encodeURI(f.file)}');font-display:block}`).join('\n');
+html = html.replace('</head>', `<style>\n${faces}\n</style>\n</head>`);
+for (const f of extras) {
+  const open = html.indexOf(`<optgroup label="${f.group}">`);
+  must(open >= 0, `font group ${f.group}`);
+  const close = html.indexOf('</optgroup>', open);
+  html = html.slice(0, close) + `<option value="${f.family}">${f.label}</option>\n` + html.slice(close);
+}
+must(/const BUNDLED_FONTS = \[/.test(js), 'BUNDLED_FONTS list');
+js = js.replace(/const BUNDLED_FONTS = \[/, `const BUNDLED_FONTS = [\n  ${extras.map((f) => `'${f.family}'`).join(',')},`);
+
+// Masks for the Mask & Stripe Studio.
+fs.rmSync(path.join(out, 'masks'), { recursive: true, force: true });
+fs.mkdirSync(path.join(out, 'masks'));
+for (const f of fs.readdirSync(path.join(src, 'masks')).filter((n) => /\.png$/i.test(n))) fs.copyFileSync(path.join(src, 'masks', f), path.join(out, 'masks', f));
+
 // Counts the studio states in text ("105 fonts") follow what's really bundled.
 const count = (js.match(/const BUNDLED_FONTS = \[([\s\S]*?)\];/) || [, ''])[1].split(',').filter((s) => s.trim()).length;
 must(count > 0, 'BUNDLED_FONTS list');
@@ -64,4 +91,4 @@ html = html.replace('</head>', '<link rel="stylesheet" href="studio-bridge.css">
 
 fs.writeFileSync(path.join(out, 'studio.html'), html);
 fs.writeFileSync(path.join(out, 'studio.js'), js);
-console.log(`src/studio/studio.html ${(html.length / 1e6).toFixed(1)} MB, ${count} bundled fonts`);
+console.log(`src/studio/studio.html ${(html.length / 1e6).toFixed(1)} MB, ${count} bundled fonts (${extras.length} from studio-extras), ${fs.readdirSync(path.join(out, 'masks')).length} masks`);

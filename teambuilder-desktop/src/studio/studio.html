@@ -733,7 +733,16 @@ input,select,textarea{border-radius:8px!important;max-width:100%;box-sizing:bord
 <meta content="RBNBNKS' TB WZRD V1" name="apple-mobile-web-app-title"/>
 <style id="wzrd-shell-style">
 :root{--wzrd-accent:#d3ac5b}body{padding-top:62px!important}#wzrd-topbar{position:fixed;z-index:2147483000;top:0;left:0;right:0;height:58px;background:#10151e;color:#f3f1ea;border-bottom:1px solid #354052;display:flex;align-items:center;gap:16px;padding:0 22px;font:500 13px system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 5px 20px #0004}#wzrd-topbar *{box-sizing:border-box}#wzrd-brand{font-size:15px;font-weight:850;letter-spacing:.035em;white-space:nowrap}#wzrd-brand b{color:#d3ac5b}#wzrd-nav{display:flex;gap:5px;margin-left:auto}#wzrd-nav a{color:#aeb8c9;text-decoration:none;border:1px solid transparent;border-radius:9px;padding:9px 13px;white-space:nowrap}#wzrd-nav a:hover{background:#293347;color:white}#wzrd-nav a[aria-current=page]{background:#293347;border-color:#45536a;color:#fff}#wzrd-topbar .wzrd-note{color:#8996aa;font-size:11px}@media(max-width:700px){#wzrd-topbar{height:55px;padding:0 9px;gap:4px}body{padding-top:59px!important}#wzrd-brand{font-size:11px}#wzrd-nav a{font-size:11px;padding:8px 7px}#wzrd-topbar .wzrd-note{display:none}}
-</style><link rel="stylesheet" href="studio-bridge.css">
+</style><style>
+@font-face{font-family:'SCR_Lobster';src:url('fonts/Lobster-1.4.otf');font-display:block}
+@font-face{font-family:'SCR_CampanaScript';src:url('fonts/CampanaScript_PERSONAL_USE_ONLY.otf');font-display:block}
+@font-face{font-family:'SCR_BraceletScript';src:url('fonts/BraceletScript_PERSONAL_USE_ONLY.otf');font-display:block}
+@font-face{font-family:'SCR_CartaBianca';src:url('fonts/CartaBianca-Regular_PERSONAL_USE_ONLY.otf');font-display:block}
+@font-face{font-family:'SCR_CartaBiancaPlain';src:url('fonts/CartaBianca-Plain_PERSONAL_USE_ONLY.otf');font-display:block}
+@font-face{font-family:'SCR_CartaBiancaShadow';src:url('fonts/CartaBianca-Shadow_PERSONAL_USE_ONLY.otf');font-display:block}
+@font-face{font-family:'SCR_VintageCharge';src:url('fonts/VintageCharge-Regular.otf');font-display:block}
+</style>
+<link rel="stylesheet" href="studio-bridge.css">
 </head>
 <body>
 <h1>RBNBNKS' TB WZRD V1 <span style="font-size:11px;font-weight:650;color:#9eb2ce;letter-spacing:.08em;vertical-align:middle">WORDMARKS · V9.2</span></h1>
@@ -778,7 +787,7 @@ input,select,textarea{border-radius:8px!important;max-width:100%;box-sizing:bord
 </div>
 <div class="fieldblock">
 <span class="field-label">Font</span>
-<input autocapitalize="off" autocomplete="off" id="txtFontSearch" placeholder="Search 105 fonts…" spellcheck="false" type="search"/>
+<input autocapitalize="off" autocomplete="off" id="txtFontSearch" placeholder="Search 112 fonts…" spellcheck="false" type="search"/>
 <div class="hint" id="txtFontSearchHint" style="margin:6px 0 8px;">Type to filter the font library.</div>
 <select id="txtFont">
 <optgroup label="Original stock">
@@ -814,6 +823,13 @@ input,select,textarea{border-radius:8px!important;max-width:100%;box-sizing:bord
 </optgroup>
 <optgroup label="CFB • Script">
 <option value="CFB_LobsterTwoBold">Lobster Two Bold — Athletic Script</option>
+<option value="SCR_Lobster">Lobster — Classic Script</option>
+<option value="SCR_CampanaScript">Campana Script — Vintage Brush</option>
+<option value="SCR_BraceletScript">Bracelet Script — Bold Retro</option>
+<option value="SCR_CartaBianca">Carta Bianca — Inline Poster Script</option>
+<option value="SCR_CartaBiancaPlain">Carta Bianca Plain — Solid Poster Script</option>
+<option value="SCR_CartaBiancaShadow">Carta Bianca Shadow — Drop Layer</option>
+<option value="SCR_VintageCharge">Vintage Charge — Athletic Script</option>
 </optgroup>
 <optgroup label="Imported Font Library • 81 faces">
 <option value="USR_001">Absolute Glory Champ</option>
@@ -904,7 +920,7 @@ input,select,textarea{border-radius:8px!important;max-width:100%;box-sizing:bord
 <option value="Georgia, serif">Georgia</option>
 </optgroup>
 </select>
-<div class="hint">Stock library includes 105 embedded faces total and works offline. Embedded faces are now explicitly initialized before canvas rendering.
+<div class="hint">Stock library includes 112 embedded faces total and works offline. Embedded faces are now explicitly initialized before canvas rendering.
   <button id="txtFontTestBtn" style="margin-top:7px;" type="button">Test Stock Fonts</button></div>
 </div>
 <div class="fieldblock">

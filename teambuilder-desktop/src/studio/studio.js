@@ -1365,6 +1365,7 @@ function linkColorPair(colorId, hexId) {
 }
 
 const BUNDLED_FONTS = [
+  'SCR_Lobster','SCR_CampanaScript','SCR_BraceletScript','SCR_CartaBianca','SCR_CartaBiancaPlain','SCR_CartaBiancaShadow','SCR_VintageCharge',
   'Anton','BebasNeue','OswaldBold','RussoOne','Bangers','PermanentMarker',
   'CFB_InterDisplayBlack','CFB_RobotoCondensedBold','CFB_RobotoSlabBold','CFB_OpenSansCondBold',
   'CFB_LatoBlack','CFB_CabinBold','CFB_LiberationSansNarrowBold','CFB_DejaVuSansCondBold',

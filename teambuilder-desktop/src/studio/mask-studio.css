@@ -1,0 +1,70 @@
+/* Mask & Stripe Studio. Colors come from the app's theme (--tb-* sent by the app). */
+:root {
+  --tb-bg: #0a0b10; --tb-card: #161923; --tb-line: #2a2f3d; --tb-text: #f3f4f7;
+  --tb-muted: #9ba1b0; --tb-accent: #e11d48; --tb-on-accent: #ffffff;
+  --panel: color-mix(in srgb, var(--tb-card) 70%, var(--tb-bg));
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: var(--tb-text);
+  background: var(--tb-bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--tb-bg); }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.ms { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 18px; padding: 16px 20px 32px; align-items: start; }
+@media (max-width: 860px) { .ms { grid-template-columns: 1fr; } }
+
+.ms-side { display: flex; flex-direction: column; gap: 10px; }
+.ms-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tb-muted); margin: 8px 0 0; font-weight: 600; }
+.ms-tabs, .ms-seg { display: flex; gap: 3px; padding: 3px; border-radius: 8px; background: var(--panel); border: 1px solid var(--tb-line); }
+.ms-tabs button, .ms-seg button { flex: 1; border: 0; background: transparent; padding: 7px 8px; border-radius: 6px; cursor: pointer; color: var(--tb-muted); }
+.ms-tabs button.active, .ms-seg button.active { background: var(--tb-card); color: var(--tb-text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--tb-accent); }
+.ms-seg.small button { padding: 4px 8px; font-size: 12px; }
+
+.ms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 300px; overflow: auto; padding: 2px; }
+.ms-mask { position: relative; display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 6px; border-radius: 8px; cursor: pointer; background: var(--panel); border: 1px solid var(--tb-line); }
+.ms-mask:hover { border-color: color-mix(in srgb, var(--tb-line) 40%, var(--tb-text)); }
+.ms-mask.selected { border-color: var(--tb-accent); box-shadow: inset 0 0 0 1px var(--tb-accent); }
+.ms-mask img { width: 100%; height: 70px; object-fit: contain; border-radius: 4px; background: repeating-conic-gradient(#2a2f3d 0% 25%, #1b1f2a 0% 50%) 0 0 / 12px 12px; }
+.ms-mask span { font-size: 11px; color: var(--tb-muted); text-align: center; line-height: 1.3; }
+.ms-mask.selected span { color: var(--tb-text); }
+.ms-remove { position: absolute; top: 2px; right: 6px; font-size: 15px !important; color: var(--tb-muted) !important; }
+.ms-remove:hover { color: var(--tb-accent) !important; }
+.ms-empty { color: var(--tb-muted); font-size: 12px; margin: 4px 0; grid-column: 1 / -1; }
+.ms-upload { display: block; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--tb-line); color: var(--tb-muted); cursor: pointer; font-size: 12px; }
+.ms-upload:hover { border-color: var(--tb-accent); color: var(--tb-text); }
+.ms-upload input { display: none; }
+
+.ms-region { background: var(--tb-card); border: 1px solid var(--tb-line); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
+.ms-region-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.ms-region-head small { display: block; color: var(--tb-muted); font-size: 11px; }
+.ms-swatch { width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+.ms-region-body { display: flex; flex-direction: column; gap: 8px; }
+.ms-row, .ms-color, .ms-slider { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; }
+.ms-row span, .ms-color span, .ms-slider span:first-child { color: var(--tb-muted); font-size: 12px; }
+.ms-color { grid-template-columns: 110px 40px 1fr; }
+.ms-color input[type=color] { width: 40px; height: 30px; border: 1px solid var(--tb-line); border-radius: 6px; padding: 0; background: none; cursor: pointer; }
+.ms-hex, .ms-select { background: var(--tb-bg); border: 1px solid var(--tb-line); border-radius: 6px; padding: 6px 8px; width: 100%; }
+.ms-hex { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.ms-slider input { width: 100%; accent-color: var(--tb-accent); }
+.ms-val { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--tb-muted); min-width: 40px; text-align: right; }
+.ms-btn { justify-self: end; border: 1px solid var(--tb-line); background: var(--panel); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.ms-btn:hover { border-color: var(--tb-accent); }
+.ms-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border: 1px dashed var(--tb-line); border-radius: 8px; background: var(--tb-bg); cursor: pointer; color: var(--tb-muted); }
+.ms-drop.drag, .ms-drop:hover { border-color: var(--tb-accent); }
+.ms-drop img { max-width: 100%; max-height: 60px; border-radius: 4px; }
+
+.ms-main { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 12px; }
+.ms-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ms-toolbar .ms-seg { flex: 0 0 auto; }
+.ms-status { flex: 1; color: var(--tb-muted); font-size: 12px; }
+.ms-download { border: 0; border-radius: 8px; padding: 9px 18px; background: var(--tb-accent); color: var(--tb-on-accent); font-weight: 700; cursor: pointer; }
+.ms-download:disabled { opacity: .45; cursor: default; }
+.ms-canvas-wrap { border: 1px solid var(--tb-line); border-radius: 10px; padding: 12px; display: flex; justify-content: center; align-items: center; min-height: 320px; }
+.ms-canvas-wrap canvas { max-width: 100%; max-height: calc(100vh - 160px); }
+.bg-check { background: repeating-conic-gradient(#2a2f3d 0% 25%, #1b1f2a 0% 50%) 0 0 / 20px 20px; }
+.bg-dark { background: #111318; }
+.bg-light { background: #f2f3f5; }
+.ms-hint { color: var(--tb-muted); font-size: 12px; line-height: 1.5; margin: 0; }

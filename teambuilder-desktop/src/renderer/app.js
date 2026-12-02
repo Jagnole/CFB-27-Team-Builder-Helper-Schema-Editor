@@ -1418,8 +1418,11 @@
   }
 
   // ---------- Design Studio (RBNBNKS' TB WZRD, served from tbstudio://app/) ----------
-  const STUDIO_URL = 'tbstudio://app/studio.html';
   const STUDIO_ORIGIN = 'tbstudio://app';
+  const STUDIO_TOOLS = [
+    { id: 'wordmarks', label: 'Wordmarks', url: 'tbstudio://app/studio.html', blurb: 'Make wordmarks and artwork for Team Builder, then download them as PNG to upload on the website.', credit: 'Studio by RBNBNKS (TB WZRD V1)' },
+    { id: 'masks', label: 'Masks & stripes', url: 'tbstudio://app/mask-studio.html', blurb: 'Fill collar, chest and helmet-stripe masks with colors, generated patterns or your own images, then download the PNG.', credit: 'Masks from RBNBNKS (TB WZRD V1)' },
+  ];
   // Pure red / green / blue are the channels Team Builder recolors with a
   // layer's main, second and third colors.
   const STUDIO_TINTS = [
@@ -1429,10 +1432,28 @@
     { hex: '#FFFFFF', label: 'White', note: 'stays white' },
     { hex: '#000000', label: 'Black', note: 'stays black' },
   ];
-  let studioFrame = null;
-  const studioBar = { target: null, team: null };
+  let studioFrame = null; // the visible tool's frame
+  const studioFrames = {};
+  let studioTool = 'wordmarks';
+  const studioBar = { target: null, team: null, tabs: null, blurb: null, credit: null, body: null };
 
   const studioPost = (msg) => { if (studioFrame && studioFrame.contentWindow) studioFrame.contentWindow.postMessage(msg, STUDIO_ORIGIN); };
+  const studioPostAll = (msg) => Object.values(studioFrames).forEach((f) => f.contentWindow && f.contentWindow.postMessage(msg, STUDIO_ORIGIN));
+
+  function showStudioTool(id) {
+    studioTool = id;
+    const tool = STUDIO_TOOLS.find((t) => t.id === id);
+    if (!studioFrames[id]) {
+      studioFrames[id] = h('iframe', { class: 'studio-frame', src: tool.url, title: `Design Studio: ${tool.label}` });
+      studioBar.body.appendChild(studioFrames[id]);
+    }
+    Object.entries(studioFrames).forEach(([k, f]) => { f.hidden = k !== id; });
+    studioFrame = studioFrames[id];
+    studioBar.tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.tool === id));
+    studioBar.blurb.textContent = tool.blurb;
+    studioBar.credit.textContent = tool.credit;
+    studioBar.target.textContent = id === 'wordmarks' ? 'Fill' : 'the last color field you used';
+  }
   const studioChip = (hex, label, title) => h('button', {
     class: 'studio-chip', title, 'aria-label': title, style: `--c:${hex}`,
     onclick: () => studioPost({ type: 'tb-studio:apply', hex }),
@@ -1440,16 +1461,21 @@
 
   function openStudio() {
     const host = $('studioHost');
-    if (!studioFrame) {
-      studioFrame = h('iframe', { class: 'studio-frame', src: STUDIO_URL, title: 'Design Studio' });
+    if (!studioBar.body) {
       studioBar.target = h('b', { text: 'Fill' });
       studioBar.team = h('div', { class: 'studio-chips' });
+      studioBar.blurb = h('p');
+      studioBar.credit = h('span', { class: 'studio-credit' });
+      studioBar.body = h('div', { class: 'studio-body' });
+      studioBar.tabs = h('div', { class: 'tabs studio-tabs' }, STUDIO_TOOLS.map((t) => h('button', {
+        class: 'tab', 'data-tool': t.id, text: t.label, onclick: () => { showStudioTool(t.id); sendStudio(); },
+      })));
       host.replaceChildren(
         h('div', { class: 'studio-head' },
           h('div', { class: 'studio-title' },
-            h('h1', { text: 'Design Studio' }),
-            h('p', { text: 'Make wordmarks and artwork for Team Builder, then download them as PNG to upload on the website.' })),
-          h('span', { class: 'studio-credit', text: 'Studio by RBNBNKS (TB WZRD V1)' })),
+            h('div', { class: 'studio-title-row' }, h('h1', { text: 'Design Studio' }), studioBar.tabs),
+            studioBar.blurb),
+          studioBar.credit),
         h('div', { class: 'studio-bar' },
           h('div', { class: 'studio-chips' },
             h('span', { class: 'studio-bar-label', text: 'Website tint' }),
@@ -1457,7 +1483,8 @@
           studioBar.team,
           h('span', { class: 'studio-target' }, 'Click a color to use it for ', studioBar.target),
           h('span', { class: 'studio-help', title: 'Draw art for Team Builder in pure red, green and blue: the website recolors those areas with the layer\'s main, second and third colors. Use team colors when you want the PNG in its final colors.', text: 'How tint colors work' })),
-        studioFrame);
+        studioBar.body);
+      showStudioTool(studioTool);
     }
     sendStudio();
   }
@@ -1469,20 +1496,21 @@
   }
 
   function sendStudio() {
-    if (!studioFrame) return;
+    if (!studioBar.body) return;
     const t = studioTeam();
     studioBar.team.replaceChildren(...(t && t.colors.length
       ? [h('span', { class: 'studio-bar-label', text: t.name }), ...t.colors.map((c) => studioChip(c.hex, c.label, `${c.label} ${c.hex}`))]
       : [h('span', { class: 'studio-bar-label muted', text: 'Open a team to get its colors here' })]));
     const css = getComputedStyle(document.documentElement);
     const v = (n) => css.getPropertyValue(n).trim();
-    studioPost({ type: 'tb-studio:theme', vars: { '--tb-bg': v('--bg'), '--tb-card': v('--card'), '--tb-line': v('--line'), '--tb-text': v('--text'), '--tb-muted': v('--muted'), '--tb-accent': v('--accent'), '--tb-on-accent': v('--on-accent') } });
+    studioPostAll({ type: 'tb-studio:theme', vars: { '--tb-bg': v('--bg'), '--tb-card': v('--card'), '--tb-line': v('--line'), '--tb-text': v('--text'), '--tb-muted': v('--muted'), '--tb-accent': v('--accent'), '--tb-on-accent': v('--on-accent') } });
   }
 
   window.addEventListener('message', (e) => {
-    if (!studioFrame || e.source !== studioFrame.contentWindow || !e.data) return;
+    const from = Object.values(studioFrames).find((f) => f.contentWindow === e.source);
+    if (!from || !e.data) return;
     if (e.data.type === 'tb-studio:ready') sendStudio();
-    if (e.data.type === 'tb-studio:target' && typeof e.data.name === 'string') studioBar.target.textContent = e.data.name.slice(0, 40);
+    if (e.data.type === 'tb-studio:target' && typeof e.data.name === 'string' && from === studioFrame) studioBar.target.textContent = e.data.name.slice(0, 40);
   });
 
   // ---------- color theme ----------

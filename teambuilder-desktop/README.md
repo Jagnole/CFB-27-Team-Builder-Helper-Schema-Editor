@@ -127,6 +127,42 @@ does that. Until you click Save there, nothing changes on EA's side.
   that.
 - A TEAMBUILDER save file can't be sent to the website; it's a different format.
 
+## Console-safe mode (website path)
+
+The Team Builder website only saves the number fonts on its list and the brand
+logos a team already has, so on the website path the Uniforms view shows just
+those 31 number fonts (with color previews in your jersey's colors), the
+number colors, and the helmet shell. **Send to Team Builder** refuses a team
+with anything the website won't save and lists what to put back. The list
+lives in `src/data/console-fonts.json` (rebuilt by
+`tools/import-console-fonts.py` from a JAGTOOL gallery).
+
+## Design Studio
+
+Make art to upload as custom layers on the Team Builder website. It runs in
+the app (sidebar → **Design Studio**) and works offline. Two tools:
+
+- **Wordmarks:** RBNBNKS' TB WZRD studio (text, outlines, twill, stitching,
+  arch, warp, effects) with 112 fonts. Script fonts draw as **connected
+  script**: each line is drawn in one piece so the letters join the way the
+  font designed them (switch it on or off under Typography). Fonts you upload
+  are kept for next time.
+- **Masks & stripes:** pick a collar, chest or helmet-stripe mask (or add your
+  own) and fill each red / green / blue area with a color, one of 16
+  generated patterns (stripes, chevron, plaid, argyle, houndstooth, camo,
+  digital camo, topographic lines, carbon fiber and more) or your own image.
+
+The bar above both has the website tint colors (pure red, green and blue,
+which the website recolors with a layer's main, second and third colors) and
+your team's colors; clicking one fills the color field you used last.
+**Download PNG** asks where to save, starting in
+`Documents\CFB TeamBuilder Studio\Design Studio`.
+
+Fonts added on top of RBNBNKS' set are in `studio-extras/` with their license
+notes. Lobster is open-licensed; Campana Script, Bracelet Script and Carta
+Bianca are personal-use fonts. `tools/import-design-studio.js` rebuilds
+`src/studio/` from the WZRD folder plus those extras.
+
 ## Troubleshooting
 
 - **A custom logo shows as a gray shape in Frosty.** Check that logo's finish
