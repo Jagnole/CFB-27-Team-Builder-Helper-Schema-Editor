@@ -2,7 +2,7 @@
 // from two colors, a scale, an angle and (for the random ones) a seed.
 //   TBPatterns.draw(ctx, w, h, { type, a, b, scale, angle, seed })
 //   a / b: '#rrggbb' or 'transparent' (that part of the pattern is see-through)
-//   TBPatterns.TYPES -> [{ id, label, angle, seed, defaultAngle }]   (angle/seed: which controls apply)
+//   TBPatterns.TYPES -> [{ id, label, angle, seed, defaultAngle, colors }]   (angle/seed: which controls apply; colors: suggested a/b)
 (function (root) {
   'use strict';
 
@@ -11,6 +11,7 @@
     { id: 'pinstripes', label: 'Pinstripes', angle: true, defaultAngle: 0 },
     { id: 'chevron', label: 'Chevron', angle: true, defaultAngle: 0 },
     { id: 'plaid', label: 'Plaid', angle: true, defaultAngle: 0 },
+    { id: 'flannel', label: 'Flannel / tartan', angle: true, defaultAngle: 0 },
     { id: 'checker', label: 'Checkerboard', angle: true, defaultAngle: 0 },
     { id: 'diamonds', label: 'Diamonds / argyle', angle: true, defaultAngle: 0 },
     { id: 'dots', label: 'Polka dots', angle: true, defaultAngle: 0 },
@@ -19,6 +20,10 @@
     { id: 'honeycomb', label: 'Honeycomb', angle: true, defaultAngle: 0 },
     { id: 'carbon', label: 'Carbon fiber', angle: true, defaultAngle: 0 },
     { id: 'gradient', label: 'Gradient', angle: true, defaultAngle: 90 },
+    { id: 'stars', label: 'Stars', angle: true, defaultAngle: 0 },
+    { id: 'flag', label: 'Stars & stripes', angle: false },
+    { id: 'tribal', label: 'Tribal', angle: true, defaultAngle: 0 },
+    { id: 'woodgrain', label: 'Wood grain', angle: true, defaultAngle: 0, seed: true, colors: ['#5a3517', '#c8955a'] },
     { id: 'camo', label: 'Camo', seed: true },
     { id: 'digicamo', label: 'Digital camo', seed: true },
     { id: 'topo', label: 'Topographic lines', seed: true },
@@ -59,6 +64,23 @@
     fn(d);
     ctx.restore();
   }
+
+  // Five-pointed star centred on (cx, cy), point up.
+  function star(ctx, cx, cy, r) {
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const rr = k % 2 ? r * 0.4 : r, a = -Math.PI / 2 + k * Math.PI / 5;
+      ctx.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a));
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Pixel patterns turned by `angle` around the canvas centre.
+  const turn = (w, h, angle) => {
+    const a = (angle || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = w / 2, cy = h / 2;
+    return (x, y) => [(x - cx) * c + (y - cy) * s + cx, -(x - cx) * s + (y - cy) * c + cy];
+  };
 
   function pixels(ctx, w, h, fn) {
     const img = ctx.createImageData(w, h);
@@ -253,6 +275,91 @@
           const v = n(x / (u * 1.5), y / (u * 1.5));
           const base = mix(B, A, v * 0.35);
           return rand() < density ? mix(A, base, rand() * 0.4) : base;
+        });
+        break;
+      }
+      case 'flannel': {
+        // A tartan sett woven as 2/2 twill: each pixel shows the warp or the weft thread.
+        const dark = mix(B, [0, 0, 0], 0.45), mid = mix(A, B, 0.5), light = mix(A, [255, 255, 255], 0.35);
+        const sett = [[A, 8], [dark, 2], [A, 2], [dark, 2], [B, 10], [mid, 3], [B, 3], [light, 1], [B, 3], [mid, 3]];
+        const band = [];
+        sett.forEach(([c, n]) => { for (let i = 0; i < n; i++) band.push(c); });
+        const t = Math.max(1, u / 14); // thread width
+        const at = turn(w, h, o.angle);
+        const L = band.length, wrap = (i) => ((i % L) + L) % L;
+        pixels(ctx, w, h, (x, y) => {
+          const [rx, ry] = at(x, y);
+          const cx = Math.floor(rx / t), cy = Math.floor(ry / t);
+          const warpUp = ((cx + cy) % 4 + 4) % 4 < 2;
+          const top = band[wrap(warpUp ? cx : cy)], under = band[wrap(warpUp ? cy : cx)];
+          return mix(top, under, 0.3); // brushed cotton: the thread below shows through
+        });
+        break;
+      }
+      case 'stars':
+        rotated(ctx, w, h, o.angle, (d) => {
+          const g = u * 1.5;
+          for (let y = 0, r = 0; y < d + g; y += g * 0.8, r++) {
+            for (let x = (r % 2) * g / 2; x < d + g; x += g) star(ctx, x, y, u * 0.4);
+          }
+        });
+        break;
+      case 'flag': {
+        // Thirteen stripes with a canton of stars, sized to the canvas.
+        const sh = h / 13;
+        for (let i = 0; i < 13; i += 2) ctx.fillRect(0, i * sh, w, sh);
+        const cw = w * 0.4, ch = sh * 7;
+        ctx.fillStyle = css(mix(B, [0, 0, 0], 0.35));
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.fillStyle = css(A);
+        const r = Math.min(cw / 12, ch / 10) * 0.42 * (o.scale / 100);
+        for (let row = 0; row < 9; row++) {
+          const n = row % 2 ? 5 : 6;
+          for (let k = 0; k < n; k++) star(ctx, cw * ((k * 2 + (row % 2 ? 2 : 1)) / 12), ch * ((row + 1) / 10), r);
+        }
+        break;
+      }
+      case 'tribal':
+        // Tribal band: a spine with thin, sharp, hooked thorns sweeping off both
+        // sides, big and small alternating.
+        rotated(ctx, w, h, o.angle, (d) => {
+          const k = u * 1.1;
+          const thorn = (x, y, size, up, dir) => {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(k * size * dir, k * size * (up ? 1 : -1));
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-0.05, -0.75, 0.55, -1.3, 1.55, -1.2); // outer edge out to the point
+            ctx.bezierCurveTo(0.75, -1.0, 0.42, -0.6, 0.4, 0); // inner edge, tapering back
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          };
+          const row = k * 3.6;
+          for (let y = k * 1.8, r = 0; y < d + row; y += row, r++) {
+            const dir = r % 2 ? -1 : 1;
+            ctx.beginPath();
+            ctx.ellipse(d / 2, y, d / 2 + k, k * 0.13, 0, 0, Math.PI * 2);
+            ctx.fill();
+            for (let x = -k * 3, i = 0; x < d + k * 3; x += k * 1.1, i++) {
+              const big = i % 2 === 0;
+              thorn(x, y, big ? 1 : 0.6, true, dir);
+              thorn(x + k * 0.55 * dir, y, big ? 0.6 : 1, false, dir);
+            }
+          }
+        });
+        break;
+      case 'woodgrain': {
+        const n = noise2(o.seed), at = turn(w, h, o.angle), dark = mix(B, [0, 0, 0], 0.25);
+        pixels(ctx, w, h, (x, y) => {
+          const [rx, ry] = at(x, y);
+          // Long grain along x: rings from noise stretched along the board, plus fine streaks.
+          const v = n(rx / (u * 12), ry / (u * 1.2)) * 9 + ry / (u * 2.5);
+          const ring = v - Math.floor(v);
+          const streak = n(rx / (u * 0.6), ry / (u * 0.08)) * 0.35;
+          const t = Math.min(1, Math.pow(ring, 3) * 1.4 + streak);
+          return t > 0.85 ? dark : mix(B, A, t);
         });
         break;
       }

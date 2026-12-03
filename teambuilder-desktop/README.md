@@ -147,10 +147,18 @@ the app (sidebar → **Design Studio**) and works offline. Two tools:
   script**: each line is drawn in one piece so the letters join the way the
   font designed them (switch it on or off under Typography). Fonts you upload
   are kept for next time.
-- **Masks & stripes:** pick a collar, chest or helmet-stripe mask (or add your
-  own) and fill each red / green / blue area with a color, one of 16
-  generated patterns (stripes, chevron, plaid, argyle, houndstooth, camo,
-  digital camo, topographic lines, carbon fiber and more) or your own image. Any color can be set to **Transparent** (a see-through pattern background, or an area left out of the PNG).
+- **Masks & stripes:** pick a collar, chest or helmet-stripe mask, a circle
+  (or add your own) and fill each red / green / blue area with a color, one
+  of 21 generated patterns (stripes, chevron, plaid, flannel, argyle,
+  houndstooth, stars, stars & stripes, tribal, wood grain, camo, digital
+  camo, topographic lines, carbon fiber and more) or your own image. Any
+  color can be set to **Transparent** (a see-through pattern background, or
+  an area left out of the PNG).
+  - **Circles** (for cuffs, lower stripes, helmet and sleeve placement): an
+    outer band, 0–2 rings and a centre, at 500 to 2048 px, with the band,
+    ring and gap widths adjustable.
+  - Where two areas meet, edge pixels blend both fills, so there are no
+    see-through seams between a ring and its band.
 
 The bar above both has the website tint colors (pure red, green and blue,
 which the website recolors with a layer's main, second and third colors) and

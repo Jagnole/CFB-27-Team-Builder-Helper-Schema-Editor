@@ -27,6 +27,39 @@
       image: null, fit: 'cover', imageScale: 100,
     };
   });
+  // Circle masks (cuffs, lower stripes, helmet and sleeve placements; idea
+  // from RBNBNKS). From the outside in: blue outer band, green ring(s) with a
+  // blue gap between two rings, red centre. Sizes in % of the image width.
+  const CIRCLE_DEFAULTS = { size: 1080, rings: 1, band: 5.4, ring: 4.6, gap: 3.2 };
+  const CIRCLES = [
+    { id: 'circle-2', name: 'Circle · 2 rings', gen: { rings: 2 } },
+    { id: 'circle-1', name: 'Circle · ring', gen: { rings: 1 } },
+    { id: 'circle-0', name: 'Circle · band only', gen: { rings: 0 } },
+    { id: 'circle-plain', name: 'Plain circle 500', gen: { size: 500, rings: 0, band: 0 } },
+  ].map((c) => ({ ...c, group: 'circles', gen: { ...CIRCLE_DEFAULTS, ...c.gen } }));
+
+  const CIRCLE_AREAS = { r: 'Center', g: 'Rings', b: 'Outer band' };
+
+  function circleSrc(gen) {
+    const S = gen.size;
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    const ctx = c.getContext('2d');
+    const disc = (r, color) => { if (r <= 0) return; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(S / 2, S / 2, r, 0, Math.PI * 2); ctx.fill(); };
+    const px = (pct) => (pct / 100) * S;
+    let r = S / 2 - S * 0.02;
+    const seq = [];
+    if (gen.band > 0) seq.push(['#0000ff', gen.band]);
+    for (let i = 0; i < gen.rings; i++) {
+      seq.push(['#00ff00', gen.ring]);
+      if (i < gen.rings - 1) seq.push(['#0000ff', gen.gap]);
+    }
+    seq.forEach(([color, w]) => { disc(r, color); r -= px(w); });
+    disc(r, '#ff0000');
+    return c.toDataURL('image/png');
+  }
+  CIRCLES.forEach((c) => { c.src = circleSrc(c.gen); });
+
   const state = { group: 'decal', mask: null, maskData: null, present: [], mine: [], lastColor: null };
   const $ = (id) => document.getElementById(id);
 
@@ -77,7 +110,7 @@
   }
 
   // ---- mask gallery ----
-  const allMasks = () => [...MASKS, ...state.mine];
+  const allMasks = () => [...MASKS, ...CIRCLES, ...state.mine];
   function buildGrid() {
     document.querySelectorAll('.ms-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.group === state.group));
     const list = allMasks().filter((m) => m.group === state.group);
@@ -114,12 +147,49 @@
         if (k) seen[k]++;
       }
       state.present = Object.keys(seen).filter((k) => seen[k] > 20);
+      buildCircleControls();
       buildGrid();
       buildRegions();
       render();
     };
     img.onerror = () => { $('status').textContent = `Couldn't load ${m.name}.`; };
     img.src = m.src;
+  }
+
+  // ---- circle size / rings (shown for circle masks) ----
+  function buildCircleControls() {
+    const box = $('circleControls');
+    const gen = state.mask && state.mask.gen;
+    box.hidden = !gen;
+    if (!gen) { box.replaceChildren(); return; }
+    const remake = (change) => {
+      const g = { ...gen, ...change };
+      selectMask({ id: 'circle-custom', group: 'circles', name: `Circle · ${g.rings ? `${g.rings} ring${g.rings > 1 ? 's' : ''}` : (g.band ? 'band only' : 'plain')} (${g.size})`, gen: g, src: circleSrc(g) });
+    };
+    const size = el('select', { class: 'ms-select' }, [500, 512, 1024, 1080, 2048].map((n) => el('option', { value: String(n), text: `${n} × ${n}` })));
+    size.value = String(gen.size);
+    size.addEventListener('change', () => remake({ size: Number(size.value) }));
+    const pct = (label, key, max) => {
+      const out = el('span', { class: 'ms-val', text: `${gen[key]}%` });
+      const r = el('input', { type: 'range', min: 0, max, step: 0.2, value: gen[key] });
+      r.addEventListener('input', () => { out.textContent = `${r.value}%`; });
+      r.addEventListener('change', () => remake({ [key]: Number(r.value) }));
+      return el('label', { class: 'ms-slider' }, el('span', { text: label }), r, out);
+    };
+    box.replaceChildren(...[
+      el('div', { class: 'ms-region-head' },
+        el('span', { class: 'ms-swatch', style: 'background:conic-gradient(#0a84ff 0 33%, #34c759 0 66%, #ff3b30 0)' }),
+        el('div', null, el('b', { text: 'Circle' }), el('small', { text: 'Blue: outer band and gap · Green: rings · Red: center' })),
+        el('span')),
+      el('label', { class: 'ms-row' }, el('span', { text: 'Size' }), size),
+      el('div', { class: 'ms-row' }, el('span', { text: 'Rings' }),
+        el('div', { class: 'ms-seg small' }, [0, 1, 2].map((n) => el('button', {
+          type: 'button', class: gen.rings === n ? 'active' : '', text: String(n), onclick: () => remake({ rings: n }),
+        })))),
+      pct('Outer band', 'band', 15),
+      gen.rings ? pct('Ring width', 'ring', 12) : null,
+      gen.rings > 1 ? pct('Gap', 'gap', 12) : null,
+    ].filter(Boolean));
   }
 
   // ---- region controls ----
@@ -173,13 +243,14 @@
     list.replaceChildren(...state.present.map((k) => {
       const meta = REGIONS[k];
       const cfg = config[k];
+      const name = state.mask && state.mask.gen ? CIRCLE_AREAS[k] : meta.label;
       const body = el('div', { class: 'ms-region-body' });
       const modes = el('div', { class: 'ms-seg small' }, ['color', 'pattern', 'image'].map((m) => el('button', {
         type: 'button', class: cfg.mode === m ? 'active' : '', text: m[0].toUpperCase() + m.slice(1),
         onclick: () => { cfg.mode = m; buildRegions(); render(); },
       })));
       if (cfg.mode === 'color') {
-        body.appendChild(colorField('Color', cfg.color, (v) => { cfg.color = v; render(); }, `${meta.label} color`));
+        body.appendChild(colorField('Color', cfg.color, (v) => { cfg.color = v; render(); }, `${name} color`));
       } else if (cfg.mode === 'pattern') {
         const p = cfg.pattern;
         const type = window.TBPatterns.TYPES.find((t) => t.id === p.type) || window.TBPatterns.TYPES[0];
@@ -189,12 +260,13 @@
           p.type = select.value;
           const t = window.TBPatterns.TYPES.find((x) => x.id === p.type);
           if (t && typeof t.defaultAngle === 'number') p.angle = t.defaultAngle;
+          if (t && t.colors) { p.a = t.colors[0]; p.b = t.colors[1]; }
           buildRegions(); render();
         });
         append(body,
           el('label', { class: 'ms-row' }, el('span', { text: 'Pattern' }), select),
-          colorField('Pattern color', p.a, (v) => { p.a = v; render(); }, `${meta.label} pattern color`),
-          colorField('Background', p.b, (v) => { p.b = v; render(); }, `${meta.label} pattern background`),
+          colorField('Pattern color', p.a, (v) => { p.a = v; render(); }, `${name} pattern color`),
+          colorField('Background', p.b, (v) => { p.b = v; render(); }, `${name} pattern background`),
           slider('Scale', 20, 400, p.scale, '%', (v) => { p.scale = v; render(); }),
           type.angle ? slider('Angle', 0, 180, p.angle, '°', (v) => { p.angle = v; render(); }) : null,
           type.seed ? el('div', { class: 'ms-row' }, el('span', { text: `Variation ${p.seed}` }),
@@ -217,7 +289,7 @@
       return el('section', { class: 'ms-region' },
         el('div', { class: 'ms-region-head' },
           el('span', { class: 'ms-swatch', style: `background:${meta.swatch}` }),
-          el('div', null, el('b', { text: meta.label }), el('small', { text: `On the website: ${meta.role}` })),
+          el('div', null, el('b', { text: name }), el('small', { text: `On the website: ${meta.role}` })),
           modes),
         body);
     }));
@@ -269,13 +341,27 @@
     const ctx = canvas.getContext('2d');
     const out = ctx.createImageData(w, h);
     const d = out.data;
+    // Each pixel takes its area's fill. Where two areas meet, the mask's
+    // blended edge pixels mix both fills by how much of each color they hold,
+    // so there's no see-through seam between, say, a ring and its band.
+    const L = [layers.r, layers.g, layers.b];
     for (let i = 0; i < m.length; i += 4) {
       if (m[i + 3] < 8) continue;
-      const k = dominant(m[i], m[i + 1], m[i + 2]);
-      const src = k && layers[k];
-      if (!src) continue;
-      d[i] = src[i]; d[i + 1] = src[i + 1]; d[i + 2] = src[i + 2];
-      d[i + 3] = Math.min(m[i + 3], src[i + 3]);
+      const mn = Math.min(m[i], m[i + 1], m[i + 2]);
+      if (Math.max(m[i], m[i + 1], m[i + 2]) - mn < 40) continue; // grey: not an area
+      let sum = 0, r = 0, g = 0, b = 0, a = 0;
+      for (let c = 0; c < 3; c++) {
+        const wgt = m[i + c] - mn;
+        if (!wgt) continue;
+        sum += wgt;
+        const src = L[c];
+        if (!src) continue;
+        const sa = src[i + 3] * wgt;
+        r += src[i] * sa; g += src[i + 1] * sa; b += src[i + 2] * sa; a += sa;
+      }
+      if (!a) continue;
+      d[i] = Math.round(r / a); d[i + 1] = Math.round(g / a); d[i + 2] = Math.round(b / a);
+      d[i + 3] = Math.round(m[i + 3] * (a / sum) / 255);
     }
     ctx.putImageData(out, 0, 0);
     $('status').textContent = missing ? 'An area is set to Image but has no image yet.' : `${state.mask.name} · ${w} × ${h}`;
