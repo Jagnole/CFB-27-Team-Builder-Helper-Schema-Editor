@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CFB TeamBuilder Design Studio</title>
+  <meta name="description" content="Make wordmarks, masks, stripes and patterns for the EA Sports College Football Team Builder, and download them as PNG.">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="web.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="brand-mark" src="icon.png" alt="">
+      <div>
+        <div class="brand-name">CFB TEAMBUILDER <b>Design Studio</b></div>
+        <div class="brand-sub">Wordmarks, masks and patterns for Team Builder</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Tools">
+      <button type="button" data-tool="wordmarks" class="active">Wordmarks</button>
+      <button type="button" data-tool="masks">Masks &amp; stripes</button>
+    </nav>
+    <div class="credit" id="credit">Studio by RBNBNKS (TB WZRD V1)</div>
+  </header>
+  <div class="bar">
+    <span class="bar-label">Website tint</span>
+    <div class="chips" id="tints"></div>
+    <span class="bar-label">Your colors</span>
+    <div class="chips" id="mine"></div>
+    <label class="add" title="Add a color you use often">+ <input type="color" id="addColor" value="#c8102e"></label>
+    <span class="target">Click a color to use it for <b id="target">Fill</b></span>
+    <span class="help" title="Draw art for Team Builder in pure red, green and blue: the website recolors those areas with the layer's main, second and third colors. Use your own colors when you want the PNG in its final colors.">How tint colors work</span>
+  </div>
+  <main class="frames" id="frames"></main>
+  <footer class="foot">
+    <span>Download a PNG, then upload it as a custom layer on the Team Builder website. Your designs, fonts and masks stay in this browser.</span>
+    <a href="https://github.com/Jagnole/CFB-27-Team-Builder-Helper-Schema-Editor" target="_blank" rel="noopener">Desktop app (team editor) on GitHub</a>
+  </footer>
+  <script src="web.js"></script>
+</body>
+</html>

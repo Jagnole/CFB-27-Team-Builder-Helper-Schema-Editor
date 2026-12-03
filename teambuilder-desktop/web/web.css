@@ -1,0 +1,51 @@
+/* Crimson theme, matching the desktop app. */
+:root {
+  --bg: #0a0b10; --panel: #101219; --card: #161923; --card-2: #1d212d; --line: #2a2f3d; --line-strong: #454c60;
+  --text: #f3f4f7; --muted: #9ba1b0; --accent: #e11d48; --accent-2: #fb4f6e; --on-accent: #ffffff;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 14px; color: var(--text); background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; background: var(--bg); }
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.top { display: flex; align-items: center; gap: 22px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { width: 36px; height: 36px; border-radius: 9px; }
+.brand-name { font-size: 15px; letter-spacing: 1px; }
+.brand-name b { color: var(--accent); }
+.brand-sub { font-size: 12px; color: var(--muted); }
+.tabs { display: flex; gap: 6px; }
+.tabs button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.tabs button:hover { border-color: var(--line-strong); }
+.tabs button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.credit { margin-left: auto; font-size: 12px; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 9px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.bar-label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 12px; }
+.chip:hover { border-color: var(--accent); }
+.dot { width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.chip .x { color: var(--muted); margin-left: 2px; }
+.chip .x:hover { color: var(--accent); }
+.add { display: inline-flex; align-items: center; gap: 4px; border: 1px dashed var(--line-strong); border-radius: 999px; padding: 2px 4px 2px 10px; color: var(--muted); cursor: pointer; font-size: 13px; }
+.add input { width: 22px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; }
+.target { margin-left: auto; font-size: 12px; color: var(--muted); }
+.target b { color: var(--accent); }
+.help { font-size: 12px; color: var(--muted); text-decoration: underline dotted; cursor: help; }
+.frames { flex: 1; display: flex; min-height: 0; }
+.frames iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+.foot { display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap; padding: 7px 20px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); background: var(--panel); }
+.foot a { color: var(--accent-2); }
+/* Phones: keep the header and color bar to a couple of short rows so the studio gets the screen. */
+@media (max-width: 720px) {
+  .top { gap: 10px; padding: 8px 16px; }
+  .brand-sub, .credit, .target, .help, .foot span { display: none; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-name { font-size: 13px; }
+  .tabs button { padding: 5px 12px; font-size: 13px; }
+  .bar { flex-wrap: nowrap; overflow-x: auto; padding: 7px 16px; gap: 8px; }
+  .bar .chips { flex-wrap: nowrap; }
+  .chip, .bar-label, .add { flex: none; }
+  .foot { padding: 5px 16px; }
+}

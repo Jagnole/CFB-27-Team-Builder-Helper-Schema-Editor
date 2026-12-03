@@ -77,7 +77,7 @@
   async function showKept() {
     let list = [];
     try { list = await tx('readonly', (s) => s.getAll()) || []; } catch { /* storage unavailable */ }
-    fontStatus.replaceChildren(
+    fontStatus.replaceChildren(...[
       el('span', { text: list.length ? `Your fonts (${list.length}) load each time you open the studio.` : 'Fonts you upload are kept here for next time.' }),
       list.length ? el('button', {
         type: 'button', class: 'tbb-link', text: 'Remove all',
@@ -86,7 +86,8 @@
           await tx('readwrite', (s) => s.clear());
           showKept();
         },
-      }) : null);
+      }) : null,
+    ].filter(Boolean));
   }
 
   async function restoreFonts() {
