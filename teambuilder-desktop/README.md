@@ -147,18 +147,26 @@ the app (sidebar → **Design Studio**) and works offline. Two tools:
   script**: each line is drawn in one piece so the letters join the way the
   font designed them (switch it on or off under Typography). Fonts you upload
   are kept for next time.
-- **Masks & stripes:** pick a collar, chest or helmet-stripe mask, a circle
-  (or add your own) and fill each red / green / blue area with a color, one
-  of 21 generated patterns (stripes, chevron, plaid, flannel, argyle,
-  houndstooth, stars, stars & stripes, tribal, wood grain, camo, digital
-  camo, topographic lines, carbon fiber and more) or your own image. Any
-  color can be set to **Transparent** (a see-through pattern background, or
-  an area left out of the PNG).
-  - **Circles** (for cuffs, lower stripes, helmet and sleeve placement): an
-    outer band, 0–2 rings and a centre, at 500 to 2048 px, with the band,
-    ring and gap widths adjustable.
-  - Where two areas meet, edge pixels blend both fills, so there are no
-    see-through seams between a ring and its band.
+- **Masks & stripes:** fill each red / green / blue area of a mask with a
+  color, a pattern or your own image. Any color can be set to
+  **Transparent** (a see-through pattern background, or an area left out of
+  the PNG). Where two areas meet, edge pixels blend both fills, so there are
+  no see-through seams.
+  - **Masks:** RBNBNKS' decal and helmet-stripe masks, or **Build your own**:
+    pick a shape (full canvas, circle, oval, square, rounded square, shield,
+    arch badge, diamond, triangle, pentagon, hexagon, octagon, star, heart),
+    a canvas size (500 to 2048, square, wide or tall), an outer band and up
+    to 8 rings, with band, ring, gap and margin widths. Masks you upload are
+    kept in the same tab.
+  - **Patterns:** 58, in a visual gallery with search and categories:
+    Classic, Fabric (plaid, flannel, denim, mesh…), Animal (tiger, tabby,
+    zebra, leopard, jaguar, cheetah, giraffe, dalmatian, cow, snakeskin,
+    crocodile, scales), Tribal & cultural (thorns, flames, Polynesian shark
+    teeth, koru, waves, Aztec, Southwest, Greek key), Camo, Materials (wood,
+    brushed metal, chrome, marble, granite, concrete, leather, carbon fiber,
+    terrazzo, glitter), Patriotic & sports, and Nature. Thumbnails show each
+    pattern in the area's colors, or in its natural colors (picking one then
+    applies them).
 
 The bar above both has the website tint colors (pure red, green and blue,
 which the website recolors with a layer's main, second and third colors) and

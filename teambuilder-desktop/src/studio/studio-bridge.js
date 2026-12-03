@@ -120,23 +120,7 @@
     if (e.data.type === 'tb-studio:apply') apply(String(e.data.hex || ''));
   });
 
-  // ---- arch curve (studio.js calls curveData but doesn't define it) ----
-  // u: -1..1 across the line; amount: px (positive arches up); returns
-  // [y offset, slope] with the line kept centred on its baseline.
-  if (typeof curveData !== 'function') {
-    window.curveData = function (u, amount, hw, type) {
-      const A = amount, H = Math.max(hw, 1);
-      if (type === 'fan') {
-        const R = (H * H + A * A) / (2 * Math.max(Math.abs(A), 0.001));
-        const dx = u * H, y0 = Math.sqrt(Math.max(R * R - dx * dx, 1));
-        return [-Math.sign(A) * (y0 - Math.sqrt(Math.max(R * R - H * H, 0))) + A / 2, Math.sign(A) * dx / y0];
-      }
-      if (type === 'bridge') return [-A * (1 - Math.abs(u)) + A / 2, A * Math.sign(u) / H];
-      if (type === 'rise') return [-A * u, -A / H];
-      if (type === 'fisheye') return [-A * Math.cos(u * Math.PI / 2) + A / 2, A * (Math.PI / 2) * Math.sin(u * Math.PI / 2) / H];
-      return [-A * (1 - u * u) + A / 2, 2 * A * u / H]; // classic collegiate arch
-    };
-  }
+  // The arch curve (curveData) is in studio-fixes.js, loaded before studio.js.
 
   // ---- connected script: each line drawn in one piece ----
   // The studio draws letter by letter, which drops a script font's joining

@@ -2,32 +2,73 @@
 // from two colors, a scale, an angle and (for the random ones) a seed.
 //   TBPatterns.draw(ctx, w, h, { type, a, b, scale, angle, seed })
 //   a / b: '#rrggbb' or 'transparent' (that part of the pattern is see-through)
-//   TBPatterns.TYPES -> [{ id, label, angle, seed, defaultAngle, colors }]   (angle/seed: which controls apply; colors: suggested a/b)
+//   TBPatterns.TYPES -> [{ id, label, cat, angle, seed, defaultAngle, colors, thumb }], TBPatterns.CATEGORIES
+//   (thumb: scale for gallery thumbnails when the default 45% shows too little)
 (function (root) {
   'use strict';
 
+  // cat: gallery section. angle / seed: which controls apply. colors: the
+  // pattern's natural colors, offered as a one-click suggestion.
+  const CATEGORIES = ['Classic', 'Fabric', 'Animal', 'Tribal & cultural', 'Camo', 'Materials', 'Patriotic & sports', 'Nature'];
   const TYPES = [
-    { id: 'stripes', label: 'Stripes', angle: true, defaultAngle: 45 },
-    { id: 'pinstripes', label: 'Pinstripes', angle: true, defaultAngle: 0 },
-    { id: 'chevron', label: 'Chevron', angle: true, defaultAngle: 0 },
-    { id: 'plaid', label: 'Plaid', angle: true, defaultAngle: 0 },
-    { id: 'flannel', label: 'Flannel / tartan', angle: true, defaultAngle: 0 },
-    { id: 'checker', label: 'Checkerboard', angle: true, defaultAngle: 0 },
-    { id: 'diamonds', label: 'Diamonds / argyle', angle: true, defaultAngle: 0 },
-    { id: 'dots', label: 'Polka dots', angle: true, defaultAngle: 0 },
-    { id: 'houndstooth', label: 'Houndstooth', angle: true, defaultAngle: 0 },
-    { id: 'crosshatch', label: 'Crosshatch', angle: true, defaultAngle: 0 },
-    { id: 'honeycomb', label: 'Honeycomb', angle: true, defaultAngle: 0 },
-    { id: 'carbon', label: 'Carbon fiber', angle: true, defaultAngle: 0 },
-    { id: 'gradient', label: 'Gradient', angle: true, defaultAngle: 90 },
-    { id: 'stars', label: 'Stars', angle: true, defaultAngle: 0 },
-    { id: 'flag', label: 'Stars & stripes', angle: false },
-    { id: 'tribal', label: 'Tribal', angle: true, defaultAngle: 0 },
-    { id: 'woodgrain', label: 'Wood grain', angle: true, defaultAngle: 0, seed: true, colors: ['#5a3517', '#c8955a'] },
-    { id: 'camo', label: 'Camo', seed: true },
-    { id: 'digicamo', label: 'Digital camo', seed: true },
-    { id: 'topo', label: 'Topographic lines', seed: true },
-    { id: 'speckle', label: 'Speckle / granite', seed: true },
+    { id: 'stripes', label: 'Stripes', cat: 'Classic', angle: true, defaultAngle: 45 },
+    { id: 'pinstripes', label: 'Pinstripes', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'chevron', label: 'Chevron', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'checker', label: 'Checkerboard', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'gingham', label: 'Gingham', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'diamonds', label: 'Argyle', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'dots', label: 'Polka dots', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'crosshatch', label: 'Crosshatch', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'honeycomb', label: 'Honeycomb', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'herringbone', label: 'Herringbone', cat: 'Classic', angle: true, defaultAngle: 0 },
+    { id: 'gradient', label: 'Gradient', cat: 'Classic', angle: true, defaultAngle: 90 },
+    { id: 'plaid', label: 'Plaid', cat: 'Fabric', angle: true, defaultAngle: 0 },
+    { id: 'flannel', label: 'Flannel / tartan', cat: 'Fabric', angle: true, defaultAngle: 0 },
+    { id: 'houndstooth', label: 'Houndstooth', cat: 'Fabric', angle: true, defaultAngle: 0 },
+    { id: 'basketweave', label: 'Basket weave', cat: 'Fabric', angle: true, defaultAngle: 0 },
+    { id: 'denim', label: 'Denim', cat: 'Fabric', angle: true, defaultAngle: 0, seed: true, colors: ['#2b4a7e', '#d8dce5'] },
+    { id: 'mesh', label: 'Athletic mesh', cat: 'Fabric', angle: true, defaultAngle: 0 },
+    { id: 'burlap', label: 'Canvas / burlap', cat: 'Fabric', angle: true, defaultAngle: 0, seed: true, colors: ['#8a6a3f', '#c9a86f'] },
+    { id: 'tiger', label: 'Tiger stripes', cat: 'Animal', angle: true, defaultAngle: 0, seed: true, colors: ['#141414', '#e07a1f'] },
+    { id: 'tabby', label: 'Tabby / cat stripes', cat: 'Animal', angle: true, defaultAngle: 0, seed: true, colors: ['#5a4632', '#c9a27a'] },
+    { id: 'zebra', label: 'Zebra', cat: 'Animal', angle: true, defaultAngle: 0, seed: true, colors: ['#111111', '#f4f4f4'] },
+    { id: 'leopard', label: 'Leopard', cat: 'Animal', seed: true, colors: ['#1d1511', '#d9a55b'] },
+    { id: 'jaguar', label: 'Jaguar', cat: 'Animal', seed: true, colors: ['#1d1511', '#c98a3d'] },
+    { id: 'cheetah', label: 'Cheetah', cat: 'Animal', seed: true, colors: ['#1a1410', '#e2b46a'] },
+    { id: 'giraffe', label: 'Giraffe', cat: 'Animal', seed: true, colors: ['#8a4b1c', '#f1dfb8'] },
+    { id: 'dalmatian', label: 'Dalmatian', cat: 'Animal', seed: true, colors: ['#151515', '#f7f7f5'] },
+    { id: 'cow', label: 'Cow print', cat: 'Animal', seed: true, colors: ['#151515', '#f7f7f5'], thumb: 22 },
+    { id: 'snake', label: 'Snakeskin', cat: 'Animal', angle: true, defaultAngle: 0, seed: true, colors: ['#3b2a17', '#b89a5c'] },
+    { id: 'croc', label: 'Crocodile', cat: 'Animal', seed: true, colors: ['#22301b', '#5f7a3c'] },
+    { id: 'fishscales', label: 'Fish / dragon scales', cat: 'Animal', angle: true, defaultAngle: 0 },
+    { id: 'tribal', label: 'Tribal thorns', cat: 'Tribal & cultural', angle: true, defaultAngle: 0 },
+    { id: 'flames', label: 'Tribal flames', cat: 'Tribal & cultural', angle: true, defaultAngle: 0, seed: true },
+    { id: 'sharkteeth', label: 'Polynesian shark teeth', cat: 'Tribal & cultural', angle: true, defaultAngle: 0 },
+    { id: 'koru', label: 'Koru spirals', cat: 'Tribal & cultural', angle: true, defaultAngle: 0 },
+    { id: 'seigaiha', label: 'Ocean waves (seigaiha)', cat: 'Tribal & cultural', angle: true, defaultAngle: 0 },
+    { id: 'aztec', label: 'Aztec steps', cat: 'Tribal & cultural', angle: true, defaultAngle: 0 },
+    { id: 'navajo', label: 'Southwest bands', cat: 'Tribal & cultural', angle: true, defaultAngle: 0 },
+    { id: 'greekkey', label: 'Greek key', cat: 'Tribal & cultural', angle: true, defaultAngle: 0 },
+    { id: 'camo', label: 'Woodland camo', cat: 'Camo', seed: true, colors: ['#3d4a2a', '#8a8a5c'] },
+    { id: 'digicamo', label: 'Digital camo', cat: 'Camo', seed: true, colors: ['#4a5236', '#9a9a78'] },
+    { id: 'tigercamo', label: 'Tiger stripe camo', cat: 'Camo', angle: true, defaultAngle: 0, seed: true, colors: ['#1d2416', '#6e7a45'] },
+    { id: 'splinter', label: 'Splinter / urban camo', cat: 'Camo', seed: true, colors: ['#2c2f33', '#9aa0a6'] },
+    { id: 'woodgrain', label: 'Wood grain', cat: 'Materials', angle: true, defaultAngle: 0, seed: true, colors: ['#5a3517', '#c8955a'] },
+    { id: 'metal', label: 'Brushed metal', cat: 'Materials', angle: true, defaultAngle: 0, seed: true, colors: ['#f1f3f6', '#7d838d'] },
+    { id: 'chrome', label: 'Chrome', cat: 'Materials', seed: true, colors: ['#f7f9fc', '#2c3440'] },
+    { id: 'marble', label: 'Marble', cat: 'Materials', angle: true, defaultAngle: 30, seed: true, colors: ['#5f646c', '#f2f0eb'] },
+    { id: 'speckle', label: 'Granite / speckle', cat: 'Materials', seed: true, colors: ['#1f1f1f', '#b8b4ad'] },
+    { id: 'concrete', label: 'Concrete', cat: 'Materials', seed: true, colors: ['#5c5f63', '#a3a5a8'] },
+    { id: 'leather', label: 'Leather', cat: 'Materials', seed: true, colors: ['#3b2414', '#7a4a28'] },
+    { id: 'carbon', label: 'Carbon fiber', cat: 'Materials', angle: true, defaultAngle: 0, colors: ['#5a5f66', '#101214'] },
+    { id: 'terrazzo', label: 'Terrazzo', cat: 'Materials', seed: true, colors: ['#3e6f72', '#ece7de'] },
+    { id: 'glitter', label: 'Glitter / sparkle', cat: 'Materials', seed: true, colors: ['#fff3b0', '#6b5417'] },
+    { id: 'stars', label: 'Stars', cat: 'Patriotic & sports', angle: true, defaultAngle: 0 },
+    { id: 'flag', label: 'Stars & stripes', cat: 'Patriotic & sports', colors: ['#f4f4f4', '#b22234'] },
+    { id: 'lightning', label: 'Lightning bolts', cat: 'Patriotic & sports', angle: true, defaultAngle: 0, seed: true },
+    { id: 'sunburst', label: 'Sunburst rays', cat: 'Patriotic & sports', angle: true, defaultAngle: 0 },
+    { id: 'topo', label: 'Topographic lines', cat: 'Nature', seed: true },
+    { id: 'waves', label: 'Waves', cat: 'Nature', angle: true, defaultAngle: 0 },
   ];
 
   const hex = (h) => { const v = parseInt(String(h).replace('#', ''), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
@@ -121,6 +162,436 @@
     }
     ctx.putImageData(img, 0, 0);
   }
+
+  // ---------- helpers for the patterns below ----------
+  const BLACK = [0, 0, 0];
+  const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  // Soft 0..1 step over ~`soft` units, for anti-aliased edges in pixel patterns.
+  const step = (edge, x, soft) => clamp01((x - edge) / soft + 0.5);
+  function hash2(ix, iy, seed) {
+    let h = Math.imul(ix | 0, 374761393) ^ Math.imul(iy | 0, 668265263) ^ Math.imul(seed | 0, 1274126177);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  // Jittered-grid Voronoi: nearest / second-nearest seed distance, seed id 0..1, seed position.
+  function voronoi(g, seed, jitter) {
+    const j = jitter === undefined ? 0.9 : jitter;
+    const cells = new Map(); // seed point and id per grid cell, computed once
+    const cell = (cx, cy) => {
+      const key = cx * 131071 + cy;
+      let c = cells.get(key);
+      if (!c) {
+        c = [(cx + 0.5 + (hash2(cx, cy, seed) - 0.5) * j) * g, (cy + 0.5 + (hash2(cx, cy, seed + 17) - 0.5) * j) * g, hash2(cx, cy, seed + 31)];
+        cells.set(key, c);
+      }
+      return c;
+    };
+    const out = { d1: 0, d2: 0, id: 0, fx: 0, fy: 0 };
+    return (x, y) => {
+      const ix = Math.floor(x / g), iy = Math.floor(y / g);
+      let d1 = 1e18, d2 = 1e18, id = 0, fx = 0, fy = 0;
+      for (let b = -1; b <= 1; b++) {
+        for (let a = -1; a <= 1; a++) {
+          const c = cell(ix + a, iy + b);
+          const dx = x - c[0], dy = y - c[1], d = dx * dx + dy * dy;
+          if (d < d1) { d2 = d1; d1 = d; id = c[2]; fx = c[0]; fy = c[1]; } else if (d < d2) d2 = d;
+        }
+      }
+      out.d1 = Math.sqrt(d1); out.d2 = Math.sqrt(d2); out.id = id; out.fx = fx; out.fy = fy;
+      return out;
+    };
+  }
+  // Warps a point with noise so cells and spots look organic.
+  const wobble = (n, x, y, scale, amount) => [x + (n(x / scale, y / scale) - 0.5) * amount, y + (n(x / scale + 7.1, y / scale + 3.3) - 0.5) * amount];
+
+  // Cat and zebra stripes: noise-bent bands whose width swells and tapers to nothing.
+  function bandStripes(ctx, w, h, o, A, B, u, cfg) {
+    const n = noise2(o.seed), n2 = noise2(o.seed + 5), at = turn(w, h, o.angle);
+    const period = u * cfg.period;
+    pixels(ctx, w, h, (x, y) => {
+      const [rx, ry] = at(x, y);
+      const v = rx / period + n(rx / (u * cfg.bend), ry / (u * cfg.bend)) * cfg.warp + n2(rx / (u * 1.4), ry / (u * 7)) * 0.35;
+      const f = Math.abs(v - Math.floor(v) - 0.5) * 2; // 0 in the middle of a stripe
+      const width = cfg.base + cfg.vary * n2(rx / (u * cfg.taper) + 9, ry / (u * cfg.taper * 1.8));
+      return mix(B, A, step(f, width, 1.6 / period));
+    });
+  }
+
+  function spots(ctx, w, h, o, A, B, u, cfg) {
+    const v = voronoi(u * cfg.cell, o.seed, 0.95), n = noise2(o.seed + 3), inner = mix(B, A, cfg.inner || 0.3);
+    const g = u * cfg.cell;
+    pixels(ctx, w, h, (x, y) => {
+      const [wx, wy] = wobble(n, x, y, u * 0.7, u * cfg.wobble);
+      const c = v(wx, wy);
+      if (cfg.keep !== undefined && c.id > cfg.keep) return B;
+      const r = g * (cfg.r0 + cfg.r1 * ((c.id * 7.31) % 1));
+      if (cfg.type === 'solid') return mix(B, A, step(c.d1, r, 1.5));
+      // Rosettes: a broken dark ring around a slightly darker middle.
+      const ang = Math.atan2(wy - c.fy, wx - c.fx);
+      const open = n(c.fx * 0.07 + Math.cos(ang) * 0.85, c.fy * 0.07 + Math.sin(ang) * 0.85) > cfg.gap;
+      const outside = step(c.d1, r, 1.5);
+      const ringIn = step(c.d1, r * cfg.ring, 1.5);
+      let col = mix(inner, B, 1 - outside);
+      if (open) col = mix(col, A, outside * (1 - ringIn));
+      if (cfg.dot && c.d1 < r * 0.5) col = mix(col, A, step(Math.hypot(wx - c.fx - r * 0.12, wy - c.fy + r * 0.1), r * 0.14, 1.5));
+      return col;
+    });
+  }
+
+  const EXTRA = {
+    // ----- classic & fabric -----
+    gingham(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), mid = mix(A, B, 0.5), s = u * 0.8;
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const a = (((Math.floor(rx / s)) % 2) + 2) % 2 === 0, b = (((Math.floor(ry / s)) % 2) + 2) % 2 === 0;
+        return a && b ? A : a || b ? mid : B;
+      });
+    },
+    herringbone(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), col = u * 0.9, band = u * 0.32;
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const c = Math.floor(rx / col), lx = rx - c * col;
+        const dir = c % 2 ? 1 : -1;
+        const v = (ry + dir * lx) / band;
+        const f = v - Math.floor(v);
+        const seam = Math.min(lx, col - lx) < 1 ? 0.35 : 0;
+        return mix(f < 0.5 ? A : B, BLACK, seam);
+      });
+    },
+    basketweave(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), s = u * 0.9, shades = [0, 0.18, 0.06];
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const cx = Math.floor(rx / s), cy = Math.floor(ry / s);
+        const fx = rx / s - cx, fy = ry / s - cy;
+        const across = ((cx + cy) % 2 + 2) % 2 === 0;
+        const f = across ? fy : fx, along = across ? fx : fy;
+        const strip = Math.min(2, Math.floor(f * 3));
+        const edge = Math.min(f * 3 - strip, 1 - (f * 3 - strip));
+        const base = across ? A : mix(A, B, 0.45);
+        const tuck = Math.abs(along - 0.5) > 0.46 ? 0.35 : 0; // strips dip under the next block
+        return mix(base, BLACK, shades[strip] + 0.25 * Math.pow(1 - Math.min(1, edge * 6), 2) + tuck);
+      });
+    },
+    denim(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), n = noise2(o.seed), t = Math.max(1, u / 13);
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const cx = Math.floor(rx / t), cy = Math.floor(ry / t);
+        const warp = (((cx - cy) % 4) + 4) % 4 < 3; // 3/1 twill: the blue warp shows most
+        const fade = n(rx / (u * 6), ry / (u * 1.2)) * 0.35 + hash2(cx, 0, o.seed) * 0.15;
+        return warp ? mix(A, B, fade * 0.55) : mix(B, A, 0.2);
+      });
+    },
+    mesh(ctx, w, h, o, A, B) {
+      // Athletic mesh: rows of small holes (a) in the fabric (b).
+      rotated(ctx, w, h, o.angle, (d) => {
+        const g = Math.max(6, 16 * (o.scale / 100));
+        ctx.fillStyle = css(A);
+        for (let y = 0, r = 0; y < d + g; y += g * 0.87, r++) {
+          for (let x = (r % 2) * g / 2; x < d + g; x += g) { ctx.beginPath(); ctx.ellipse(x, y, g * 0.3, g * 0.24, 0, 0, Math.PI * 2); ctx.fill(); }
+        }
+      });
+    },
+    burlap(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), t = Math.max(3, u / 3.2), n = noise2(o.seed);
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const cx = Math.floor(rx / t), cy = Math.floor(ry / t);
+        const fx = rx / t - cx, fy = ry / t - cy;
+        const over = ((cx + cy) % 2 + 2) % 2 === 0;
+        const across = over ? fy : fx;
+        const round = 1 - Math.pow(Math.abs(across - 0.5) * 2, 2); // thread is rounder in the middle
+        const gap = Math.min(fx, 1 - fx, fy, 1 - fy) < 0.06 ? 0.3 : 0;
+        const fiber = (n(rx / (u * 0.25), ry / (u * 0.25)) - 0.5) * 0.4;
+        return mix(mix(A, B, clamp01(round * 0.8 + fiber)), BLACK, gap);
+      });
+    },
+    // ----- animal -----
+    tiger(ctx, w, h, o, A, B, u) { bandStripes(ctx, w, h, o, A, B, u, { period: 1.8, bend: 5, warp: 2.6, taper: 2.4, base: -0.06, vary: 0.62 }); },
+    tabby(ctx, w, h, o, A, B, u) { bandStripes(ctx, w, h, o, A, B, u, { period: 0.9, bend: 3, warp: 3.4, taper: 1.6, base: 0.05, vary: 0.45 }); },
+    zebra(ctx, w, h, o, A, B, u) { bandStripes(ctx, w, h, o, A, B, u, { period: 2.2, bend: 7, warp: 3.2, taper: 6, base: 0.36, vary: 0.3 }); },
+    leopard(ctx, w, h, o, A, B, u) { spots(ctx, w, h, o, A, B, u, { cell: 1.5, r0: 0.3, r1: 0.12, ring: 0.62, gap: 0.42, wobble: 0.5, inner: 0.28 }); },
+    jaguar(ctx, w, h, o, A, B, u) { spots(ctx, w, h, o, A, B, u, { cell: 2, r0: 0.32, r1: 0.1, ring: 0.7, gap: 0.38, wobble: 0.6, inner: 0.35, dot: true }); },
+    cheetah(ctx, w, h, o, A, B, u) { spots(ctx, w, h, o, A, B, u, { type: 'solid', cell: 0.85, r0: 0.2, r1: 0.1, wobble: 0.25 }); },
+    dalmatian(ctx, w, h, o, A, B, u) { spots(ctx, w, h, o, A, B, u, { type: 'solid', cell: 1.15, r0: 0.12, r1: 0.2, wobble: 0.45, keep: 0.78 }); },
+    giraffe(ctx, w, h, o, A, B, u) {
+      const v = voronoi(u * 2.3, o.seed, 0.95), n = noise2(o.seed + 2);
+      pixels(ctx, w, h, (x, y) => {
+        const [wx, wy] = wobble(n, x, y, u * 0.9, u * 0.7);
+        const c = v(wx, wy);
+        const patch = mix(A, BLACK, c.id * 0.18);
+        return mix(B, patch, step(u * 0.24, c.d2 - c.d1, 2));
+      });
+    },
+    cow(ctx, w, h, o, A, B, u) {
+      const n = noise2(o.seed), n2 = noise2(o.seed + 9);
+      pixels(ctx, w, h, (x, y) => {
+        const v = n(x / (u * 2.6), y / (u * 2.6)) + (n2(x / (u * 0.8), y / (u * 0.8)) - 0.5) * 0.12;
+        return mix(B, A, step(v, 0.55, 0.012));
+      });
+    },
+    snake(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), n = noise2(o.seed), s = u * 0.62;
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const X = (rx + ry) / s, Y = (ry - rx) / s;
+        const fx = X - Math.floor(X) - 0.5, fy = Y - Math.floor(Y) - 0.5;
+        const inset = 0.5 - Math.max(Math.abs(fx), Math.abs(fy)); // 0 at a scale's edge
+        const blotch = n(rx / (u * 2.6), ry / (u * 2.6));
+        const base = blotch > 0.57 ? A : blotch > 0.52 ? mix(A, B, 0.5) : B;
+        return mix(BLACK, base, 0.55 + 0.45 * Math.min(1, inset * 5));
+      });
+    },
+    croc(ctx, w, h, o, A, B, u) {
+      const v = voronoi(u * 1.5, o.seed, 0.7), n = noise2(o.seed + 4);
+      pixels(ctx, w, h, (x, y) => {
+        const [wx, wy] = wobble(n, x, y, u * 0.6, u * 0.25);
+        const c = v(wx, wy);
+        const bump = mix(B, A, clamp01(c.d1 / (u * 1.1)) * 0.6);
+        return mix(mix(A, BLACK, 0.45), bump, step(u * 0.09, c.d2 - c.d1, 1.5));
+      });
+    },
+    fishscales(ctx, w, h, o, A, B, u) {
+      // Overlapping round scales, drawn bottom row first so each row tucks under the one above.
+      rotated(ctx, w, h, o.angle, (d) => {
+        const r = u * 0.6;
+        ctx.lineWidth = Math.max(1, r * 0.08);
+        ctx.strokeStyle = css(mix(A, BLACK, 0.3));
+        for (let y = d + r, row = 0; y > -r * 2; y -= r * 0.75, row++) {
+          for (let x = (row % 2) * r; x < d + r * 2; x += r * 2) {
+            const g = ctx.createRadialGradient(x, y - r * 0.45, r * 0.05, x, y - r * 0.1, r * 1.05);
+            g.addColorStop(0, css(B)); g.addColorStop(0.6, css(mix(B, A, 0.35))); g.addColorStop(1, css(A));
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        }
+      });
+    },
+    // ----- tribal & cultural -----
+    flames(ctx, w, h, o, A, B, u) {
+      rotated(ctx, w, h, o.angle, (d) => {
+        ctx.fillStyle = css(A);
+        const row = u * 3.4;
+        for (let base = row, r = 0; base < d + row; base += row, r++) {
+          ctx.fillRect(0, base - u * 0.12, d, u * 0.3);
+          for (let x = -u * 2 + (r % 2) * u * 0.6, i = 0; x < d + u * 2; x += u * 1.15, i++) {
+            const tall = u * (1.6 + 1.3 * hash2(i, r, o.seed));
+            const lean = u * (0.5 + 0.5 * hash2(i, r, o.seed + 3));
+            ctx.beginPath();
+            ctx.moveTo(x, base);
+            ctx.bezierCurveTo(x - u * 0.15, base - tall * 0.45, x + lean * 0.9, base - tall * 0.55, x + lean, base - tall); // left edge up to the tip
+            ctx.bezierCurveTo(x + lean * 0.55, base - tall * 0.62, x + u * 0.95, base - tall * 0.42, x + u * 0.7, base); // right edge, curling back
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      });
+    },
+    sharkteeth(ctx, w, h, o, A, B, u) {
+      rotated(ctx, w, h, o.angle, (d) => {
+        ctx.fillStyle = css(A);
+        const bh = u * 0.85, tw = u * 0.42;
+        for (let y = 0, r = 0; y < d + bh; y += bh * 1.25, r++) {
+          ctx.fillRect(0, y, d, Math.max(1, u * 0.07));
+          const flip = r % 2;
+          for (let x = 0; x < d + tw; x += tw) {
+            ctx.beginPath();
+            if (flip) { ctx.moveTo(x, y + bh * 0.12); ctx.lineTo(x + tw / 2, y + bh); ctx.lineTo(x + tw, y + bh * 0.12); }
+            else { ctx.moveTo(x, y + bh); ctx.lineTo(x + tw / 2, y + bh * 0.12); ctx.lineTo(x + tw, y + bh); }
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.fillRect(0, y + bh * 1.07, d, Math.max(1, u * 0.07));
+        }
+      });
+    },
+    koru(ctx, w, h, o, A, B, u) {
+      rotated(ctx, w, h, o.angle, (d) => {
+        ctx.strokeStyle = css(A);
+        ctx.lineWidth = Math.max(1.5, u * 0.14);
+        ctx.lineCap = 'round';
+        const g = u * 2;
+        for (let y = 0, r = 0; y < d + g; y += g, r++) {
+          for (let x = (r % 2) * g / 2; x < d + g; x += g) {
+            const turnDir = (Math.floor(x / g) + r) % 2 ? 1 : -1;
+            ctx.beginPath();
+            for (let t = 0; t <= 1; t += 0.02) {
+              const a = t * Math.PI * 3.2 * turnDir, rad = g * 0.42 * (1 - t * 0.85);
+              ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+            }
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(x + Math.cos(Math.PI * 3.2 * turnDir) * g * 0.063, y + Math.sin(Math.PI * 3.2 * turnDir) * g * 0.063, ctx.lineWidth * 0.9, 0, Math.PI * 2); ctx.fillStyle = css(A); ctx.fill();
+          }
+        }
+      });
+    },
+    seigaiha(ctx, w, h, o, A, B, u) {
+      rotated(ctx, w, h, o.angle, (d) => {
+        const r = u * 0.9;
+        for (let y = -r, row = 0; y < d + r * 2; y += r * 0.5, row++) {
+          for (let x = (row % 2) * r; x < d + r * 2; x += r * 2) {
+            for (let k = 0; k < 5; k++) {
+              ctx.fillStyle = css(k % 2 ? B : A);
+              ctx.beginPath(); ctx.arc(x, y, r * (1 - k * 0.19), 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+      });
+    },
+    aztec(ctx, w, h, o, A, B, u) {
+      // Step-pyramid diamonds: rings of stairs around each centre.
+      const at = turn(w, h, o.angle), s2 = u * 2.4, mid = mix(A, B, 0.5), ring = [A, B, mid, B];
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const fx = Math.abs(rx / s2 - Math.floor(rx / s2) - 0.5), fy = Math.abs(ry / s2 - Math.floor(ry / s2) - 0.5);
+        const q = Math.floor(fx * 9) + Math.floor(fy * 9); // stair-step distance from the centre
+        return ring[Math.floor(q / 2) % ring.length]; // bands two stairs wide
+      });
+    },
+    navajo(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), bh = u * 1.3, mid = mix(A, B, 0.5);
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const band = ((Math.floor(ry / bh) % 4) + 4) % 4, fy = ry / bh - Math.floor(ry / bh);
+        if (band === 0) { const t = Math.abs(((rx / (u * 0.65)) % 2 + 2) % 2 - 1); return fy > t * 0.8 + 0.1 ? A : B; }
+        if (band === 2) {
+          const fx = ((rx / (u * 1.3)) % 1 + 1) % 1;
+          const m = Math.floor(Math.abs(fx - 0.5) * 10) / 10 + Math.floor(Math.abs(fy - 0.5) * 10) / 10;
+          return m < 0.3 ? A : m < 0.42 ? mid : B;
+        }
+        return fy < 0.18 || fy > 0.82 ? mid : band === 1 ? B : mix(B, A, 0.15);
+      });
+    },
+    greekkey(ctx, w, h, o, A, B, u) {
+      rotated(ctx, w, h, o.angle, (d) => {
+        const g = u * 0.3;
+        ctx.strokeStyle = css(A); ctx.lineWidth = g * 0.75; ctx.lineJoin = 'miter'; ctx.lineCap = 'square';
+        const pts = [[0, 4], [0, 0], [4, 0], [4, 3], [1, 3], [1, 1], [3, 1], [3, 2], [2, 2]];
+        for (let y = g, r = 0; y < d + g * 6; y += g * 6, r++) {
+          ctx.beginPath(); ctx.moveTo(0, y + g * 4.6); ctx.lineTo(d, y + g * 4.6); ctx.stroke();
+          for (let x = 0; x < d + g * 5; x += g * 5) {
+            ctx.beginPath(); pts.forEach(([a, b]) => ctx.lineTo(x + a * g, y + b * g)); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x, y + g * 4); ctx.lineTo(x, y + g * 4.6); ctx.stroke();
+          }
+        }
+      });
+    },
+    // ----- camo -----
+    tigercamo(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), n = noise2(o.seed), n2 = noise2(o.seed + 6), mid = mix(A, B, 0.45);
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const v = n(rx / (u * 2.4), ry / (u * 0.45)) + (n2(rx / (u * 0.8), ry / (u * 0.2)) - 0.5) * 0.12;
+        return v < 0.43 ? A : v < 0.5 ? mid : B;
+      });
+    },
+    splinter(ctx, w, h, o, A, B, u) {
+      const v = voronoi(u * 1.3, o.seed, 1), tones = [A, mix(A, B, 0.4), mix(A, B, 0.75), B];
+      pixels(ctx, w, h, (x, y) => {
+        const c = v(x + (y % 7) * 0.2, y);
+        return tones[Math.floor(c.id * 4)];
+      });
+    },
+    // ----- materials -----
+    metal(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), n = noise2(o.seed);
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const line = hash2(0, Math.floor(ry), o.seed) - 0.5;
+        const v = 0.55 + line * 0.3 + (n(rx / (u * 25), ry / (u * 0.25)) - 0.5) * 0.35 + (n(rx / (u * 8), ry / (u * 8)) - 0.5) * 0.25;
+        return mix(B, A, clamp01(v));
+      });
+    },
+    chrome(ctx, w, h, o, A, B, u) {
+      const n = noise2(o.seed), stops = [[0, A], [0.38, mix(A, B, 0.35)], [0.5, B], [0.53, mix(B, A, 0.15)], [0.62, A], [1, mix(A, B, 0.6)]];
+      pixels(ctx, w, h, (x, y) => {
+        const t = clamp01(y / h + (n(x / (u * 6), 1) - 0.5) * 0.08);
+        let i = 0;
+        while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+        const [t0, c0] = stops[i], [t1, c1] = stops[i + 1];
+        return mix(c0, c1, clamp01((t - t0) / (t1 - t0)));
+      });
+    },
+    marble(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), n = noise2(o.seed), n2 = noise2(o.seed + 8);
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const vein = 1 - Math.abs(Math.sin(rx / (u * 1.7) + n(rx / (u * 4), ry / (u * 4)) * 8));
+        const fine = 1 - Math.abs(Math.sin(ry / (u * 1.1) + n2(rx / (u * 2.2), ry / (u * 2.2)) * 10));
+        return mix(B, A, clamp01(Math.pow(vein, 4) * 0.8 + Math.pow(fine, 12) * 0.4 + (n2(rx / u, ry / u) - 0.5) * 0.1));
+      });
+    },
+    concrete(ctx, w, h, o, A, B, u) {
+      const n = noise2(o.seed);
+      pixels(ctx, w, h, (x, y) => {
+        let c = mix(B, A, clamp01((n(x / (u * 0.12), y / (u * 0.12)) - 0.35) * 0.5 + (n(x / (u * 4), y / (u * 4)) - 0.4) * 0.6));
+        if (hash2(x, y, o.seed) < 0.004) c = mix(c, BLACK, 0.4); // small pits
+        return c;
+      });
+    },
+    leather(ctx, w, h, o, A, B, u) {
+      const v = voronoi(u * 0.32, o.seed, 1), n = noise2(o.seed + 1);
+      pixels(ctx, w, h, (x, y) => {
+        const c = v(x, y);
+        const pebble = mix(B, A, clamp01(c.d1 / (u * 0.3)) * 0.45 + (n(x / (u * 3), y / (u * 3)) - 0.5) * 0.3);
+        return mix(mix(A, pebble, 0.35), pebble, step(u * 0.018, c.d2 - c.d1, 1));
+      });
+    },
+    terrazzo(ctx, w, h, o, A, B, u) {
+      const v = voronoi(u * 0.7, o.seed, 1), chips = [A, mix(A, B, 0.45), mix(A, BLACK, 0.3)];
+      pixels(ctx, w, h, (x, y) => {
+        const c = v(x, y);
+        if (c.id > 0.8) return hash2(x >> 1, y >> 1, o.seed) < 0.03 ? mix(B, A, 0.4) : B;
+        const r = u * 0.7 * (0.16 + 0.26 * ((c.id * 9.7) % 1));
+        const d = Math.abs(x - c.fx) + Math.abs(y - c.fy) * 1.2; // angular chips
+        return mix(B, chips[Math.floor(((c.id * 13.3) % 1) * 3)], step(d, r, 1.5));
+      });
+    },
+    glitter(ctx, w, h, o, A, B) {
+      const cell = Math.max(2, Math.round(3 * (o.scale / 100)));
+      pixels(ctx, w, h, (x, y) => {
+        const s = hash2(Math.floor(x / cell), Math.floor(y / cell), o.seed);
+        return mix(B, A, Math.pow(s, 5) * 1.2 > 1 ? 1 : Math.pow(s, 5) * 1.2);
+      });
+    },
+    // ----- patriotic & sports, nature -----
+    lightning(ctx, w, h, o, A, B, u) {
+      rotated(ctx, w, h, o.angle, (d) => {
+        ctx.fillStyle = css(A);
+        const gx = u * 2.2, gy = u * 3.2;
+        for (let y = 0, r = 0; y < d + gy; y += gy, r++) {
+          for (let x = (r % 2) * gx / 2; x < d + gx; x += gx) {
+            const s = u * (0.8 + 0.4 * hash2(Math.round(x), r, o.seed));
+            const pts = [[0.35, -1.4], [-0.45, 0.15], [0.05, 0.15], [-0.35, 1.4], [0.5, -0.25], [0, -0.25], [0.45, -1.4]];
+            ctx.beginPath(); pts.forEach(([a, b]) => ctx.lineTo(x + a * s, y + b * s)); ctx.closePath(); ctx.fill();
+          }
+        }
+      });
+    },
+    sunburst(ctx, w, h, o, A) {
+      const rays = Math.max(8, Math.round(24 * 100 / Math.max(20, o.scale)));
+      const R = Math.hypot(w, h);
+      ctx.fillStyle = css(A);
+      for (let k = 0; k < rays; k++) {
+        const a0 = (o.angle || 0) * Math.PI / 180 + (k * 2 * Math.PI) / rays;
+        ctx.beginPath(); ctx.moveTo(w / 2, h / 2);
+        ctx.arc(w / 2, h / 2, R, a0, a0 + Math.PI / rays);
+        ctx.closePath(); ctx.fill();
+      }
+    },
+    waves(ctx, w, h, o, A, B, u) {
+      const at = turn(w, h, o.angle), mid = mix(A, B, 0.5);
+      pixels(ctx, w, h, (x, y) => {
+        const [rx, ry] = at(x, y);
+        const v = (ry + Math.sin(rx / (u * 1.1)) * u * 0.45) / (u * 0.6);
+        const k = ((Math.floor(v) % 3) + 3) % 3;
+        return k === 0 ? A : k === 1 ? mid : B;
+      });
+    },
+  };
 
   function drawOpaque(ctx, w, h, opts) {
     const o = Object.assign({ type: 'stripes', a: '#ffffff', b: '#000000', scale: 100, angle: 0, seed: 7 }, opts);
@@ -364,10 +835,11 @@
         break;
       }
       default:
+        if (EXTRA[o.type]) EXTRA[o.type](ctx, w, h, o, A, B, u);
         break;
     }
     ctx.restore();
   }
 
-  root.TBPatterns = { TYPES, draw };
+  root.TBPatterns = { TYPES, CATEGORIES, draw };
 })(typeof window !== 'undefined' ? window : globalThis);

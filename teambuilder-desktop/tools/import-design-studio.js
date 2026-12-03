@@ -17,6 +17,8 @@
 //  - The masks/ folder is copied for the Mask & Stripe Studio
 //    (src/studio/mask-studio.*, written for the app).
 //  - The extension's top nav (links to its other pages) is removed.
+//  - studio-fixes.js is loaded before studio.js (it supplies curveData, which
+//    studio.js uses for Arch but doesn't define).
 //  - studio-bridge.css / studio-bridge.js are loaded after the studio's own
 //    files; they theme it to the app and add the app's extras. The studio's own
 //    code is otherwise untouched.
@@ -87,7 +89,7 @@ html = html.replace(/<nav aria-label="WZRD workspace" id="wzrd-topbar">[\s\S]*?<
 must(!html.includes('wzrd-topbar"'), 'extension top nav');
 must(html.includes('<script src="studio.js"></script>'), 'studio.js script tag');
 html = html.replace('</head>', '<link rel="stylesheet" href="studio-bridge.css">\n</head>')
-  .replace('<script src="studio.js"></script>', '<script src="studio.js"></script>\n<script src="studio-bridge.js"></script>');
+  .replace('<script src="studio.js"></script>', '<script src="studio-fixes.js"></script>\n<script src="studio.js"></script>\n<script src="studio-bridge.js"></script>');
 
 fs.writeFileSync(path.join(out, 'studio.html'), html);
 fs.writeFileSync(path.join(out, 'studio.js'), js);

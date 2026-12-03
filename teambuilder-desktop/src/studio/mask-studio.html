@@ -11,16 +11,10 @@
       <div class="ms-tabs" role="tablist">
         <button type="button" data-group="decal" class="active">Decal masks</button>
         <button type="button" data-group="stripes">Helmet stripes</button>
-        <button type="button" data-group="circles">Circles</button>
-        <button type="button" data-group="mine">Your masks</button>
+        <button type="button" data-group="own">Build your own</button>
       </div>
-      <div class="ms-grid" id="maskGrid"></div>
-      <label class="ms-upload">
-        <input type="file" id="maskUpload" accept="image/png,image/webp">
-        <span>Add your own mask (PNG with red / green / blue areas)</span>
-      </label>
-      <section class="ms-region" id="circleControls" hidden></section>
-      <h2 class="ms-label">Regions</h2>
+      <div id="sideBody"></div>
+      <h2 class="ms-label">Areas</h2>
       <div id="regionList"></div>
     </aside>
     <section class="ms-main">
@@ -34,7 +28,7 @@
         <button type="button" class="ms-download" id="download" disabled>Download PNG</button>
       </div>
       <div class="ms-canvas-wrap bg-check" id="canvasWrap"><canvas id="canvas"></canvas></div>
-      <p class="ms-hint">Each red, green and blue area of the mask gets a color, a generated pattern or your own image. The PNG keeps the mask's soft edges, ready to upload as a custom layer on the Team Builder website.</p>
+      <p class="ms-hint">Each red, green and blue area of the mask gets a color, a pattern or your own image. The PNG keeps the mask's soft edges, ready to upload as a custom layer on the Team Builder website.</p>
     </section>
   </main>
   <script src="patterns.js"></script>

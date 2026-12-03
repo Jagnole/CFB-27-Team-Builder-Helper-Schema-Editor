@@ -23,7 +23,7 @@ button, input, select { font: inherit; color: inherit; }
 .ms-tabs button.active, .ms-seg button.active { background: var(--tb-card); color: var(--tb-text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--tb-accent); }
 .ms-seg.small button { padding: 4px 8px; font-size: 12px; }
 
-.ms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 300px; overflow: auto; padding: 2px; }
+.ms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 320px; overflow: auto; padding: 2px; }
 .ms-mask { position: relative; display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 6px; border-radius: 8px; cursor: pointer; background: var(--panel); border: 1px solid var(--tb-line); }
 .ms-mask:hover { border-color: color-mix(in srgb, var(--tb-line) 40%, var(--tb-text)); }
 .ms-mask.selected { border-color: var(--tb-accent); box-shadow: inset 0 0 0 1px var(--tb-accent); }
@@ -73,3 +73,57 @@ button, input, select { font: inherit; color: inherit; }
 .bg-dark { background: #111318; }
 .bg-light { background: #f2f3f5; }
 .ms-hint { color: var(--tb-muted); font-size: 12px; line-height: 1.5; margin: 0; }
+
+/* Build your own: shapes and ring settings */
+#sideBody { display: flex; flex-direction: column; gap: 10px; }
+.ms-shapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ms-shape { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 8px; cursor: pointer; background: var(--panel); border: 1px solid var(--tb-line); }
+.ms-shape:hover { border-color: color-mix(in srgb, var(--tb-line) 40%, var(--tb-text)); }
+.ms-shape.selected { border-color: var(--tb-accent); box-shadow: inset 0 0 0 1px var(--tb-accent); }
+.ms-shape.selected .ms-shape-icon { filter: drop-shadow(0 0 0 var(--tb-accent)); }
+.ms-shape-icon { width: 48px; height: 37px; }
+.ms-shape span { font-size: 10.5px; color: var(--tb-muted); text-align: center; line-height: 1.2; }
+.ms-shape.selected span { color: var(--tb-text); }
+.ms-card { background: var(--tb-card); border: 1px solid var(--tb-line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+.ms-card-head b { display: block; }
+.ms-card-head small { color: var(--tb-muted); font-size: 11px; }
+.ms-card-foot { display: flex; justify-content: flex-end; }
+.ms-stepper { display: inline-flex; align-items: center; gap: 2px; justify-self: start; border: 1px solid var(--tb-line); border-radius: 8px; background: var(--panel); padding: 2px; }
+.ms-stepper button { width: 28px; height: 26px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-size: 15px; line-height: 1; }
+.ms-stepper button:hover:not(:disabled) { background: var(--tb-card); }
+.ms-stepper button:disabled { opacity: .35; cursor: default; }
+.ms-count { min-width: 26px; text-align: center; }
+.ms-link { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--tb-accent); cursor: pointer; font-size: 12px; text-decoration: underline; }
+
+/* Pattern button in an area card */
+.ms-pattern-btn { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 6px; border-radius: 8px; border: 1px solid var(--tb-line); background: var(--panel); cursor: pointer; text-align: left; }
+.ms-pattern-btn:hover { border-color: var(--tb-accent); }
+.ms-pattern-btn canvas { width: 72px; height: 45px; border-radius: 5px; display: block; }
+.ms-pattern-name b { display: block; font-size: 13px; }
+.ms-pattern-name small { color: var(--tb-muted); font-size: 11px; }
+.ms-pattern-change { font-size: 12px; color: var(--tb-accent); font-weight: 600; padding-right: 4px; }
+
+/* Pattern gallery */
+.ms-modal-back { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.ms-modal { width: min(1040px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px; background: var(--tb-card); border: 1px solid var(--tb-line); border-radius: 12px; padding: 16px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.ms-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ms-modal-head h2 { margin: 0; font-size: 17px; }
+.ms-modal-head small { color: var(--tb-muted); font-size: 12px; }
+.ms-x { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--tb-muted); padding: 0 4px; }
+.ms-x:hover { color: var(--tb-text); }
+.ms-modal-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ms-search { flex: 1; min-width: 200px; background: var(--tb-bg); border: 1px solid var(--tb-line); border-radius: 8px; padding: 8px 10px; }
+.ms-tools-label { color: var(--tb-muted); font-size: 12px; }
+.ms-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ms-chips button { border: 1px solid var(--tb-line); background: var(--panel); border-radius: 999px; padding: 4px 11px; cursor: pointer; font-size: 12px; color: var(--tb-muted); }
+.ms-chips button:hover { color: var(--tb-text); }
+.ms-chips button.active { border-color: var(--tb-accent); color: var(--tb-text); background: color-mix(in srgb, var(--tb-accent) 18%, var(--tb-card)); }
+.ms-gallery { overflow: auto; min-height: 200px; padding-right: 4px; }
+.ms-gallery h3 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tb-muted); margin: 12px 0 8px; font-weight: 600; }
+.ms-gallery section:first-child h3 { margin-top: 2px; }
+.ms-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.ms-tile { display: flex; flex-direction: column; gap: 5px; padding: 5px; border-radius: 9px; border: 1px solid var(--tb-line); background: var(--panel); cursor: pointer; text-align: left; }
+.ms-tile:hover { border-color: color-mix(in srgb, var(--tb-line) 30%, var(--tb-text)); transform: translateY(-1px); }
+.ms-tile.selected { border-color: var(--tb-accent); box-shadow: inset 0 0 0 1px var(--tb-accent); }
+.ms-tile canvas { width: 100%; aspect-ratio: 150 / 96; border-radius: 6px; display: block; background: #20242e; }
+.ms-tile span { font-size: 12px; padding: 0 2px 2px; }
